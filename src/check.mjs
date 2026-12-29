@@ -31,7 +31,7 @@ for (const file of paths){
     assert(!sitemap.includes('/'+route+'/</loc>'))
     assert.deepEqual([...html.matchAll(/data-design="([^"]+)"/g)].map(m=>m[1]),versions,file)
     assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]),['desktop','tablet','mobile','compare'])
-    for (const control of ['tour','tour-replay','tour-back','tour-next','tour-skip','tour-legend']) {
+    for (const control of ['tour','tour-replay','tour-back','tour-next','tour-skip','tour-legend','tour-phone']) {
       assert.equal(html.split('id="'+control+'"').length,2,control)
     }
     for (const type of ['js','css']) assert(html.includes('assets/preview-tour.'+type+'?v='))
@@ -55,6 +55,7 @@ for (const file of paths){
   assert.equal(html.includes('name="robots" content="noindex,follow"'),!live,file)
   assert.equal(html.includes('id="ab"'),!live,file)
   assert(!html.includes('preview-tour.'),file)
+  assert.equal(html.includes("viewer.id='review-welcome'"),!live&&!route,file)
   assert(!html.includes('data-variant-name'),file)
   if (!live) assert(html.indexOf('id="ab"') < html.indexOf('<header class="site-header"'),file)
   assert.equal((html.match(/<button [^>]*data-typewriter="[^"]+"[^>]*aria-pressed="false"/g)||[]).length,live?0:1,file)

@@ -5,32 +5,28 @@ window.setupPreviewTour = function ({key, force, showDevice}) {
   const find = selector => document.querySelector(selector)
   const dialog=find('#tour'), card=find('#tour-card'), ring=find('#tour-ring')
   const next=find('#tour-next'), back=find('#tour-back'), replay=find('#tour-replay')
-  const sidebar=find('aside')
+  const sidebar=find('aside'), phone=find('#tour-phone'), stage=find('#stage')
   const frame=()=>find('#stage iframe')
-  const names = [...document.querySelectorAll('[data-design]')].map(b=>b.dataset.design)
   const steps = [
     {target:'[data-view=desktop]', device:'desktop', title:'Desktop view',
-      text:'Choose Desktop to see the site on a computer. Scroll and follow links inside the preview.'},
+      text:'See what it looks like on a computer.'},
     {target:'[data-view=tablet]', device:'tablet', title:'Tablet view',
-      text:'Choose Tablet for an iPad view. Try Landscape in the screen size menu to turn it sideways.'},
+      text:'See what it looks like on a tablet.'},
     {target:'[data-view=mobile]', device:'mobile', title:'Mobile view',
-      text:'Choose Mobile to see the phone layout. Open the menu or tap a practice area to explore.'},
+      text:'See what it looks like on a phone.'},
     {target:'[data-view=compare]', device:'compare', title:'Compare two views',
-      text:'See desktop and mobile together, or pick a second design under Compare with to see two phones.'},
+      text:'See both side by side.'},
     {target:'#page', title:'Jump to a page',
-      text:'Use Page to jump straight to a practice area, a location or any other page.'},
-    {target:'#size', title:'Choose a screen size',
-      text:'Try iPhone Pro, Pro Max, Android or a small phone. Desktop and Tablet have their own sizes too.'},
-    {target:'#versions', title:'Explore the designs',
-      text:'Each letter ('+names.join(', ')+') represents a homepage design. Compare the logos, practice links and portraits.'},
-    {target:'#scan', title:'Try it on your phone',
-      text:'Scan this QR code with your phone’s camera to open the selected page and design. Tap the code to enlarge it.'},
-    {target:'#open', title:'Open full view', action:'Open full view',
-      text:'Use the arrow to open the site in a new tab. Try the full view here to see its shortcuts.'},
-    {target:'#ab', title:'Full view controls', action:'Finish tour', full:true}
+      text:'Select any page to preview.'},
+    {target:'#size', title:'Screen size', text:'Try a different screen size.'},
+    {target:'#versions', title:'Designs', text:'Each letter is a different design.'},
+    {target:'#scan', title:'Open on your phone', text:'Scan the QR code.'},
+    {target:'#open', title:'Full view', action:'Open full view', text:'See the site at full size.'},
+    {target:'#ab', title:'Quick controls', action:'Finish', full:true}
   ]
-  let index=0, active, previousScroll, resizeId
+  let index=0, active, previousScroll, resizeId, stopScroll
   const compact=matchMedia('(max-width: 900px)')
+  const stacked=matchMedia('(max-width: 559px)')
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value))
 
   // Expand the existing page at native scale. Every link and design stays on the same document.
@@ -41,27 +37,49 @@ window.setupPreviewTour = function ({key, force, showDevice}) {
     if(on) site.contentWindow.scrollTo(0,0)
   }
 
-  function position() {
-    if (!dialog.open || !active) return
-    const step=steps[index], width=dialog.clientWidth, height=dialog.clientHeight
-    const edge=width<400||height<410?9:16, gap=height<410?13:19
-    const r=active.getBoundingClientRect(), padding=active.matches('nav button,#ab')?2:4
+  // Each cutout keeps the highlighted control sharp, including the scaled phone.
+  function highlight(element, outline, padding, radius=10) {
+    const width=dialog.clientWidth, height=dialog.clientHeight
+    const r=element.getBoundingClientRect()
     const x=Math.max(2,Math.round(r.left)-padding), y=Math.max(2,Math.round(r.top)-padding)
     const right=Math.min(width-2,Math.round(r.right)+padding), bottom=Math.min(height-2,Math.round(r.bottom)+padding)
     const w=right-x, h=bottom-y
     if (w<=0 || h<=0) return
-    // Cut out a single rounded opening in the blur. The control itself remains sharp.
-    const d=Math.min(10,Math.floor(h/2))
-    const path='M0 0H'+width+'V'+height+'H0Z M'+(x+d)+' '+y+'H'+(right-d)+
+    const d=Math.min(radius,Math.floor(h/2),Math.floor(w/2))
+    const path=' M'+(x+d)+' '+y+'H'+(right-d)+
       'Q'+right+' '+y+' '+right+' '+(y+d)+'V'+(bottom-d)+'Q'+right+' '+bottom+' '+(right-d)+' '+bottom+
       'H'+(x+d)+'Q'+x+' '+bottom+' '+x+' '+(bottom-d)+'V'+(y+d)+'Q'+x+' '+y+' '+(x+d)+' '+y+'Z'
+    Object.assign(outline.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:d+'px'})
+    return {path,x,y,right,bottom,w,h}
+  }
+
+  function position() {
+    if (!dialog.open || !active) return
+    const step=steps[index], width=dialog.clientWidth, height=dialog.clientHeight
+    const edge=width<400||height<410?9:16, gap=height<410?13:19
+    const cw=card.offsetWidth, ch=card.offsetHeight
+    let box=highlight(active,ring,active.matches('nav button,#ab')?2:4)
+    if (!box)return
+    let path='M0 0H'+width+'V'+height+'H0Z'+box.path
+    const sideBySide=!phone.hidden && !stacked.matches
+    if (!phone.hidden) {
+      const device=frame().parentElement
+      const inset=Math.max(0,box.bottom+gap+ch+16-stage.getBoundingClientRect().top)
+      stage.style.setProperty('--demo-space',inset+'px')
+      const scale=device.getBoundingClientRect().width/device.offsetWidth
+      const radius=Math.round(parseFloat(getComputedStyle(device).borderRadius)*scale)+4
+      const screen=highlight(device,phone,4,radius)
+      if (screen) {
+        path+=screen.path
+        if(sideBySide)box=screen
+      }
+    }
     find('#tour-mask').style.clipPath='path(evenodd, "'+path+'")'
-    Object.assign(ring.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
 
     // Use the inside edge of each toolbar. On phones the card drops below the control.
-    const cw=card.offsetWidth, ch=card.offsetHeight
+    const {x,y,right,bottom,w,h}=box
     const space={right:width-right,left:x,below:height-bottom,above:y}
-    const order=step.full?['left','below','right','above']:sidebar.contains(active)&&!compact.matches?
+    const order=step.full||sideBySide?['left','below','right','above']:sidebar.contains(active)&&!compact.matches?
       ['right','below','above','left']:['below','above','right','left']
     const horizontal=side=>side==='left'||side==='right'
     const side=order.find(s=>space[s]>=(horizontal(s)?cw:ch)+edge+gap) || (space.below>=space.above?'below':'above')
@@ -79,9 +97,9 @@ window.setupPreviewTour = function ({key, force, showDevice}) {
     if(!dialog.open)return
     if (steps[index].full) {
       frame().contentWindow.scrollTo(0,0)
-      find('#tour-description').textContent=frame().clientWidth<1000?
-        'At the top of the page, pull down slightly to reveal this bar.':'Use the bar on the right to keep reviewing.'
+      find('#tour-description').textContent=frame().clientWidth<1000?'Swipe down at the top to see this bar.':''
     } else if(sidebar.contains(active)) {
+      if(steps[index].target==='#scan')find('#tour-description').textContent=compact.matches?'Tap to show the QR code.':'Scan the QR code.'
       const box=active.getBoundingClientRect(), side=sidebar.getBoundingClientRect()
       if (box.bottom>side.bottom-7) sidebar.scrollTop+=box.bottom-side.bottom+9
       if (box.top<side.top+7) sidebar.scrollTop+=box.top-side.top-9
@@ -110,14 +128,17 @@ window.setupPreviewTour = function ({key, force, showDevice}) {
       return finish()
     }
     observer.disconnect()
+    stopScroll?.()
+    stopScroll=null
     if (steps[index].full) fullView(false)
     active=target
     index=n
+    phone.hidden=step.device!=='mobile'
+    document.body.classList.toggle('tour-mobile',!phone.hidden)
     showDevice(step.device||'mobile')
     if (step.full) fullView(true)
     find('#tour-title').textContent=step.title
-    find('#tour-description').textContent=step.target==='#scan' && compact.matches?
-      'Tap the QR icon to show a code. Scan it with a phone camera to open this page and design.':step.text||''
+    find('#tour-description').textContent=step.text||''
     find('#tour-legend').hidden=!step.full
     find('#tour-count').textContent=(index+1)+' of '+steps.length
     find('.tour-track i').style.width=(index+1)/steps.length*100+'%'
@@ -131,12 +152,20 @@ window.setupPreviewTour = function ({key, force, showDevice}) {
     align()
     observer.observe(card)
     observer.observe(active)
+    if (!phone.hidden) {
+      observer.observe(frame().closest('.bounds'))
+      stopScroll=demonstrateScrolling(frame(),phone)
+    }
   }
 
   function finish() {
     if(!dialog.open)return
     observer.disconnect()
     cancelAnimationFrame(resizeId)
+    stopScroll?.()
+    stopScroll=null
+    document.body.classList.remove('tour-mobile')
+    phone.hidden=true
     if(steps[index].full) fullView(false)
     dialog.close()
     index=0
@@ -174,4 +203,60 @@ window.setupPreviewTour = function ({key, force, showDevice}) {
   window.addEventListener('resize',queueAlign)
   window.addEventListener('popstate',finish)
   if (force || !remember()) start()
+}
+
+// The viewer controls a same-origin document using its scroll range. No site selectors or anchors.
+function demonstrateScrolling(frame, surface) {
+  const events=new AbortController()
+  const signal=events.signal
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  let animation, restore, dragging
+  const stop=()=>cancelAnimationFrame(animation)
+  function begin() {
+    const doc=frame.contentDocument, win=frame.contentWindow
+    const page=doc?.scrollingElement
+    if (!page || signal.aborted) return
+    const start=win.scrollY, limit=page.scrollHeight-win.innerHeight
+    if(limit<=0) return
+    const move=y=>win.scrollTo({top:y,behavior:'instant'})
+    restore=()=>{if (frame.contentDocument===doc) move(start)}
+    const delta=start>limit/2 ? -Math.min(start,win.innerHeight*.82) : Math.min(limit-start,win.innerHeight*.82)
+    // Pause briefly, scroll about one screen, then come back once. Client gestures take over.
+    const first=performance.now()+340
+    function tick(time) {
+      const elapsed=time-first
+      if(elapsed>=3100)return restore()
+      const progress=Math.max(0,Math.min(1,elapsed/1250,(3100-elapsed)/1250))
+      move(start+delta*(1-Math.cos(Math.PI*progress))/2)
+      animation=requestAnimationFrame(tick)
+    }
+    if(!motion.matches) animation=requestAnimationFrame(tick)
+    motion.addEventListener('change',stop,{signal})
+    const scale=()=>frame.clientHeight/frame.getBoundingClientRect().height
+    surface.addEventListener('wheel',e=>{
+      if(e.ctrlKey)return
+      e.preventDefault()
+      stop()
+      move(win.scrollY+e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?win.innerHeight:scale()))
+    },{passive:false,signal})
+    surface.addEventListener('pointerdown',e=>{
+      stop()
+      surface.setPointerCapture(e.pointerId)
+      dragging={id:e.pointerId,y:e.clientY,top:win.scrollY}
+    },{signal})
+    surface.addEventListener('pointermove',e=>{
+      if(dragging?.id===e.pointerId)move(dragging.top+(dragging.y-e.clientY)*scale())
+    },{signal})
+    surface.addEventListener('lostpointercapture',()=>{dragging=null},{signal})
+    surface.addEventListener('keydown',e=>{
+      const amount={ArrowDown:60,ArrowUp:-60,PageDown:win.innerHeight*.8,PageUp:-win.innerHeight*.8}[e.key]
+      if (!amount)return
+      e.preventDefault()
+      stop()
+      move(win.scrollY+amount)
+    },{signal})
+  }
+  if (frame.contentDocument?.readyState==='complete' && frame.contentWindow.location.href!=='about:blank')begin()
+  else frame.addEventListener('load',begin,{once:true,signal})
+  return ()=>{events.abort();stop();restore?.()}
 }

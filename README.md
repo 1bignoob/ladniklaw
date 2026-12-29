@@ -12,6 +12,10 @@ The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the r
 
 The walkthrough demonstrates the four views, page and screen menus, design choices, QR code and full view. Its last step expands the working site in place and reveals the A/B bar. Finishing or skipping returns to the selected preview settings. Outside the tour, the full view arrow opens a separate tab.
 
+The Mobile step highlights the phone and scrolls the current page once. Scroll with the mouse wheel or drag inside the phone to take over. The tour restores the starting position when you leave the step. Reduced motion disables automatic scrolling. The viewer reads the scroll range of a same-origin frame, so the site needs no tour links or scrolling code.
+
+[Try the tour at the main address](https://1bignoob.github.io/ladniklaw/?tour=1). The viewer opens in place, removes the demo flag and keeps the main address visible. Finishing or skipping leaves the preview controls available. A fresh visit to the plain address still opens homepage A.
+
 The mobile presets use CSS pixels. They are iPhone Pro (402 × 874), iPhone Pro Max (440 × 956), Android (360 × 800) and Small phone (375 × 667). Existing iPhone and Max links still work.
 
 Use the monitor or phone icon in the A/B bar on any page to open the viewer. The device menu keeps the current page, design and typewriter setting when you switch screens. Follow links inside the preview or use **Page**. In **Compare**, choose **Desktop + mobile** or a second design under **Compare with**.
@@ -41,6 +45,8 @@ node src/check.mjs
 ```
 
 When a review build is ready, commit the regenerated pages and assets on `main`, then fast-forward `gh-pages` to that tested commit. GitHub Pages automatically publishes pushes to `gh-pages`.
+
+To open the viewer automatically on a first visit to the plain address, build the review with `node src/build.mjs --first-visit-preview` and run the checks. Subsequent visits open homepage A. Full-view links, QR links and links to specific sections bypass the automatic tour. The launch build excludes the welcome script.
 
 Register each new homepage once in `src/designs.mjs` with a unique uppercase ID, folder path, layout, logo size and portrait. Run the same build and checks. The A/B bar, device previews and comparison options all use that list. Shared pages come from the page list in `src/build.mjs`. The viewer template is in `src/review.mjs`, with styles and behavior in `assets/preview-ui.css` and `assets/preview-ui.js`. QR codes are generated locally using the code credited in `assets/preview-qr-license.txt`.
 

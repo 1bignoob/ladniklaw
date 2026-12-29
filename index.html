@@ -149,4 +149,30 @@
       <p>© 2026 The Law Office of Stanislav Ladnik, P.C.</p></div>
     </div>
   </footer>
+  <script>
+    (() => {
+      if (window!==window.top || location.hash || location.protocol==='file:') return
+      const demo=location.search==='?tour=1'
+      if (!demo) {
+        if (!false || location.search || location.pathname!==document.body.dataset.base) return
+        const key='ladnik-tour:'+document.body.dataset.base
+        try { if(localStorage.getItem(key))return } catch {
+          try { if(sessionStorage.getItem(key))return } catch { return }
+        }
+      }
+      const viewer=document.createElement('iframe')
+      viewer.id='review-welcome'
+      viewer.title='Website preview'
+      viewer.src=demo?'./preview/?tour=1':'./preview/'
+      viewer.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999;background:#f3f4f6'
+      viewer.addEventListener('load',()=>{
+        if(!viewer.contentDocument?.querySelector('#tour[open]'))return viewer.remove()
+        if(demo) history.replaceState(null,'',location.pathname)
+        document.documentElement.style.overflow='hidden'
+        for(const child of document.body.children) if(child!==viewer)child.inert=true
+        viewer.focus({preventScroll:true})
+      },{once:true})
+      document.body.prepend(viewer)
+    })()
+  </script>
 </body></html>

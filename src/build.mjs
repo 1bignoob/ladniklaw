@@ -5,11 +5,12 @@ import {fileURLToPath} from 'node:url'
 import {firm, groups, services, locations, faqs} from './content.mjs'
 import {icon} from './icons.mjs'
 import {designs, portraitFile} from './designs.mjs'
-import {reviewPage} from './review.mjs'
+import {reviewPage, welcomeScript} from './review.mjs'
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const out = resolve(process.argv[2] || project)
-const base = new URL(process.argv[3] || 'https://1bignoob.github.io/ladniklaw/')
+const [directory, url] = process.argv.slice(2).filter(arg=>!arg.startsWith('--'))
+const out = resolve(directory || project)
+const base = new URL(url || 'https://1bignoob.github.io/ladniklaw/')
 if (!base.pathname.endsWith('/') || base.protocol!=='https:') throw Error('Supply an HTTPS base URL ending in /')
 const publish = process.argv.includes('--production')
 if (publish && base.hostname.endsWith('github.io')) throw Error('Use the firm domain for the indexable site.')
@@ -372,7 +373,7 @@ for (const p of pages){
   ${switcher(p.variant)}
   ${header(byId.get(p.variant)?.logo==='Large')}
   <main id="main">${p.variant?'':mast(p)}${p.body()}</main>
-  ${footer()}
+  ${footer()}${!publish && !route ? welcomeScript(process.argv.includes('--first-visit-preview')) : ''}
 </body></html>`)
 }
 if (!publish) {

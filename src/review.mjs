@@ -1,6 +1,38 @@
 import {icon} from './icons.mjs'
 import {designs,portraitFile} from './designs.mjs'
 
+// The review homepage can host the same viewer without navigating the top window.
+// Only the explicit demo link is enabled unless the review build opts into first visits.
+export function welcomeScript(automatic) {
+  return `
+  <script>
+    (() => {
+      if (window!==window.top || location.hash || location.protocol==='file:') return
+      const demo=location.search==='?tour=1'
+      if (!demo) {
+        if (!${automatic} || location.search || location.pathname!==document.body.dataset.base) return
+        const key='ladnik-tour:'+document.body.dataset.base
+        try { if(localStorage.getItem(key))return } catch {
+          try { if(sessionStorage.getItem(key))return } catch { return }
+        }
+      }
+      const viewer=document.createElement('iframe')
+      viewer.id='review-welcome'
+      viewer.title='Website preview'
+      viewer.src=demo?'./preview/?tour=1':'./preview/'
+      viewer.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999;background:#f3f4f6'
+      viewer.addEventListener('load',()=>{
+        if(!viewer.contentDocument?.querySelector('#tour[open]'))return viewer.remove()
+        if(demo) history.replaceState(null,'',location.pathname)
+        document.documentElement.style.overflow='hidden'
+        for(const child of document.body.children) if(child!==viewer)child.inert=true
+        viewer.focus({preventScroll:true})
+      },{once:true})
+      document.body.prepend(viewer)
+    })()
+  </script>`
+}
+
 // The page picker and both viewers consume the same routes as the site generator.
 export function reviewPage({mode,pages,asset,esc,base}) {
   const sections = [
@@ -92,6 +124,7 @@ function tourMarkup() {
   return `<dialog id="tour" aria-label="Quick tour" aria-describedby="tour-title tour-description">
     <div id="tour-mask" aria-hidden="true"></div>
     <div id="tour-ring" aria-hidden="true"></div>
+    <div id="tour-phone" role="region" aria-label="Scroll the phone preview" tabindex="0" hidden></div>
     <div id="tour-card">
       <div class="tour-meta">
         <span>Quick tour</span>
@@ -103,9 +136,9 @@ function tourMarkup() {
         <h2 id="tour-title"></h2>
         <p id="tour-description"></p>
         <ul id="tour-legend" hidden>
-          <li><b aria-label="${letters}">A/B</b><span>Pick a letter to switch homepage designs.</span></li>
-          <li>${icon('typewriter')}<span>Turn the animated headline on or off.</span></li>
-          <li><b>${icon('desktop')}${icon('mobile')}</b><span>Return to desktop or mobile preview.</span></li>
+          <li><b aria-label="${letters}">A/B</b><span>Switch designs.</span></li>
+          <li>${icon('typewriter')}<span>Animate the headline.</span></li>
+          <li><b>${icon('desktop')}${icon('mobile')}</b><span>Switch views.</span></li>
         </ul>
       </div>
       <div class="tour-actions">
