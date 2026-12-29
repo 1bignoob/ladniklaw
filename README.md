@@ -15,7 +15,7 @@ The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the r
 
 The About page uses the portrait from the homepage selected in the current tab. A direct visit in a fresh tab defaults to A. The production build uses the selected portrait on both pages.
 
-Select A, B, C or D directly in the A/B bar. It sits at the right edge on desktop and just below the header on smaller screens. It remembers the chosen homepage for the current browser tab when you follow a service link. There is no analytics service, traffic allocation or collection of visitor information in the review tool.
+Select A, B, C or D directly in the A/B bar. It sits at the right edge on desktop. On mobile the preview opens at the site header so you see the full first screen. Swipe down slightly at the top to reveal the 32-pixel row above the navbar, or [open the controls directly](https://1bignoob.github.io/ladniklaw/#ab). The bar remembers the chosen homepage for the current browser tab when you follow a service link. There is no analytics service, traffic allocation or collection of visitor information in the review tool.
 
 The typewriter icon is the first button in the A/B bar. The effect starts off. Select the icon to preview the rotating headline, then refresh or switch homepages to replay it from the beginning. The gold button indicates that the effect is on. The choice is saved in this browser for this project until you turn it off or clear site data. With reduced motion enabled, each phrase appears in full for three seconds without a blinking cursor.
 

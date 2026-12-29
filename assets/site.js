@@ -51,7 +51,6 @@ function setVersion() {
     else id=sessionStorage.getItem(key)
   } catch { /* Storage can be disabled by the browser. */ }
   const active=options.find(a=>a.dataset.choice===id)||options[0]
-  chooser.querySelector('[data-variant-name]').textContent=active.querySelector('span').textContent
   options.forEach(a=>{
     if (a===active) a.setAttribute('aria-current',body.versionId?'page':'true')
     else a.removeAttribute('aria-current')

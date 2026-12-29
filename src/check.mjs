@@ -31,6 +31,8 @@ for (const file of paths){
   assert.match(html,/<meta name="description" content="[^"]{50,}">/)
   assert.equal(html.includes('name="robots" content="noindex,follow"'),!live,file)
   assert.equal(html.includes('id="ab"'),!live,file)
+  assert(!html.includes('data-variant-name'),file)
+  if (!live) assert(html.indexOf('id="ab"') < html.indexOf('<header class="site-header"'),file)
   assert.equal((html.match(/<button [^>]*data-typewriter="[^"]+"[^>]*aria-pressed="false"/g)||[]).length,live?0:1,file)
   assert.equal(html.includes('typing-pending'),!live && (alt || !route),file)
   if (alt||!route) assert(html.includes('<em>in your corner.</em>'),file)

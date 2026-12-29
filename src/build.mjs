@@ -63,8 +63,7 @@ function scene(name,cls='scene',priority=false) {
 const kicker=t=>`<p class="kicker">${esc(t)}</p>`
 const menuGroup=([key,g])=>`<div>${navLink(area(key),g.name,'group-link')}${list(items(key),s=>navLink(area(s.slug),s.name))}</div>`
 function header(large){
-  return `<a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
+  return `<header class="site-header">
     <div class="wrap head-inner">
       ${brand(large)}
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary" aria-label="Open navigation">${icon('menu')}${icon('close')}</button>
@@ -88,12 +87,30 @@ function switcher(variant){
   const profilePhoto=id=>route===navPages.about ? ` data-portrait="${asset(portraits[id])}"` : ''
   return `<nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
-    <span class="ab-status" data-variant-name>${current[2]} · ${current[3]}</span>
     <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="false">
       ${icon('typewriter')}<span aria-hidden="true">Typewriter</span>
     </button>
     ${list(homes,([id,path,style,size])=>`<a data-choice="${id}"${profilePhoto(id)} href="${link(path)}" aria-label="${id} — ${style}, ${size.toLowerCase()}"${id===current[0]?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${style} · ${size}</span></a>`)}
-  </nav>`
+  </nav>
+  <script>
+    // Start at the real page header before first paint. The strip stays reachable by scrolling up.
+    {
+      const strip = document.getElementById('ab')
+      const compact = matchMedia('(max-width: 999px)')
+      let inset = 0
+      function alignPreview() {
+        const atTop = scrollY <= inset
+        inset = compact.matches ? strip.offsetHeight : 0
+        if (atTop && !location.hash && scrollY !== inset) scrollTo(0, inset)
+      }
+      alignPreview()
+      compact.addEventListener('change', alignPreview)
+      // A refresh can restore the exposed strip after the browser's first layout.
+      if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+        addEventListener('pageshow', () => requestAnimationFrame(alignPreview), {once:true})
+      }
+    }
+  </script>`
 }
 // Prevent a flash of the complete headline on replay. A failed script still leaves readable text.
 const typewriterKey = 'ladnik-typewriter:' + base.pathname
@@ -327,8 +344,9 @@ for (const p of pages){
   <script defer src="${asset('site.js')}"></script>
 </head>
 <body data-version-id="${p.variant||''}" data-base="${base.pathname}">
-  ${header(['B','D'].includes(p.variant))}
+  <a class="skip" href="#main">Skip to content</a>
   ${switcher(p.variant)}
+  ${header(['B','D'].includes(p.variant))}
   <main id="main">${p.variant?'':mast(p)}${p.body()}</main>
   ${footer()}
 </body></html>`)

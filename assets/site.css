@@ -84,7 +84,6 @@ details[open]>summary .i-chevron {transform:rotate(180deg)}
   box-shadow:0 5px 26px #03153332;
 }
 .ab-label {font-size:.74rem;font-weight:700;text-align:center;line-height:32px;letter-spacing:.03em}
-.ab-status {display:none}
 .preview :is(a,button) {position:relative;display:flex;border-radius:7px;align-items:center}
 .preview button {order:-1;justify-content:center;width:39px;height:39px;box-shadow:inset 0 0 0 1px #d8c6a0}
 html:not(.js) .preview button {visibility:hidden}
@@ -101,24 +100,17 @@ html:not(.js) .preview button {visibility:hidden}
   pointer-events:none;opacity:0;transform:translateX(5px);transition:opacity .15s,transform .15s}
 .preview :is(a,button):is(:hover,:focus-visible) span {opacity:1;transform:none}
 @media(max-width:999px) {
-  .preview {position:relative;top:auto;flex-direction:row;align-items:center;gap:4px;
-    padding:4px 5%;border:0;border-bottom:1px solid #e1d6bf;border-radius:0;box-shadow:none;background:var(--cream)}
-  .ab-label {font-size:.81rem}
-  .ab-status {display:block;margin-right:auto;margin-left:6px;padding-left:11px;border-left:1px solid #c8b589;
-    line-height:1.1;color:#43516a;font-weight:500;font-size:.8rem;text-wrap:balance}
+  /* Allow the browser to position the navbar at the top even before the main content is parsed. */
+  body:has(> .preview) {--preview-height:32px;min-height:calc(100vh + var(--preview-height))}
+  .preview {position:relative;top:auto;flex-direction:row;align-items:center;justify-content:center;
+    height:var(--preview-height);gap:clamp(3px,1vw,8px);padding:0 8px;border:0;border-radius:0;
+    box-shadow:none;background:var(--cream)}
+  .ab-label {font-size:.7rem;line-height:16px;padding-right:12px;margin-right:5px;border-right:1px solid #ccb88f}
   .preview :is(a,button) span {display:none}
-  .preview button {order:0;flex:none;height:36px;width:38px;margin-inline:4px}
-  .preview b {width:44px;height:38px}
-}
-@media(max-width:420px) {
-  .preview {gap:1px;padding:3px 3.8%}
-  .preview button {width:35px;height:35px}
-  .preview b {width:10.1vw;font-size:.87rem}
-  .ab-status {font-size:clamp(.67rem,3.02vw,.8rem);padding-left:7px;margin-left:6px}
-  .ab-label {font-size:.74rem}
-}
-@media(max-width:345px) {
-  .ab-status {font-size:.65rem;padding-left:5px;margin-left:3px}
+  .preview :is(a,button) {width:clamp(40px,12vw,52px);height:28px;justify-content:center;border-radius:5px}
+  .preview button {order:0}
+  .preview button .icon {width:17px;height:17px}
+  .preview b {width:auto;height:auto;font-size:.81rem;line-height:1}
 }
 
 /* Hero */
