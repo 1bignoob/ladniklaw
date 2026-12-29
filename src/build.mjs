@@ -15,8 +15,13 @@ const homes = [
   ['A','', 'Cards','Small logo'], ['B','home/cards-large/', 'Cards','Large logo'],
   ['C','home/buttons-small/', 'Buttons','Small logo'], ['D','home/buttons-large/', 'Buttons','Large logo']
 ]
+const portraits = {
+  A:'stanislav-ladnik-city.webp', B:'stanislav-ladnik-office.webp',
+  C:'stanislav-ladnik-studio.webp', D:'stanislav-ladnik-skyline.webp'
+}
 const selected = process.argv.find(a=>a.startsWith('--variant='))?.split('=')[1] || 'A'
 if (!homes.some(h=>h[0]===selected)) throw Error('Select A, B, C or D.')
+const defaultVersion = publish ? selected : 'A'
 const navPages = {about:'about/', contact:'contact/', faq:'faq/', practices:'practice-areas/', locations:'locations/'}
 const area = slug=>'practices/'+slug+'/'
 const city = slug=>'locations/'+slug+'/'
@@ -80,13 +85,14 @@ function header(large){
 function switcher(variant){
   if(publish)return ''
   const current=homes.find(([id])=>id===variant)||homes[0]
+  const profilePhoto=id=>route===navPages.about ? ` data-portrait="${asset(portraits[id])}"` : ''
   return `<nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
     <span class="ab-status" data-variant-name>${current[2]} · ${current[3]}</span>
     <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="false">
       ${icon('typewriter')}<span aria-hidden="true">Typewriter</span>
     </button>
-    ${list(homes,([id,path,style,size])=>`<a data-choice="${id}" href="${link(path)}" aria-label="${id} — ${style}, ${size.toLowerCase()}"${id===current[0]?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${style} · ${size}</span></a>`)}
+    ${list(homes,([id,path,style,size])=>`<a data-choice="${id}"${profilePhoto(id)} href="${link(path)}" aria-label="${id} — ${style}, ${size.toLowerCase()}"${id===current[0]?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${style} · ${size}</span></a>`)}
   </nav>`
 }
 // Prevent a flash of the complete headline on replay. A failed script still leaves readable text.
@@ -128,7 +134,7 @@ const highlights=()=>`<div class="highlights"><div class="wrap">
    ${list([['talk','Free consultations',navPages.contact],['globe','Multilingual support',navPages.about],['bank','Serving all five boroughs',navPages.locations]],([symbol,label,path])=>`<div><a href="${link(path)}">${icon(symbol)}${label}</a></div>`)}
 </div></div>`
 const faqList=questions=>`<div class="faq-list">${list(questions,([q,a])=>`<details><summary>${esc(q)} ${icon('plus')}</summary><p>${esc(a)}</p></details>`)}</div>`
-const portrait=()=>`<img class="portrait" src="${asset('stanislav-ladnik.webp')}" width="600" height="900" loading="lazy" alt="Stanislav Ladnik, founder and managing attorney">`
+const portrait=(id=defaultVersion)=>`<img class="portrait" src="${asset(portraits[id])}" width="1024" height="1536" loading="lazy" alt="Stanislav Ladnik, founder and managing attorney">`
 const visit=()=>`<section class="contact-band"><div class="wrap">
   <div>${kicker('Free consultation')}<h2>Let’s talk about your case.</h2></div>
   <div><a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a>${cta('Contact us')}</div>
@@ -148,8 +154,8 @@ function homepage(id){
     </div>
   </section>
   ${highlights()}
-  <section class="wrap feature section-space">
-     <div class="portrait-wrap">${portrait()}</div>
+  <section class="wrap feature section-space" id="stanislav-ladnik">
+     <div class="portrait-wrap">${portrait(id)}</div>
      <div>${kicker('Founder & managing attorney')}<h2>Stanislav Ladnik</h2>
        <p class="lead">Talk through your case in the language you know best.</p>
        <p>Stanislav Ladnik founded his Brooklyn practice in 2015. He speaks eight languages in addition to English and is a certified New York State court interpreter in Russian and Ukrainian.</p>
@@ -268,7 +274,7 @@ function schema(page,canonical,title,description) {
   const firmID=full('#office'), pageID=canonical+'#page'
   const graph=[
     {'@type':'LegalService','@id':firmID,name:firm.name,alternateName:'Ladnik Law Group',url:full(''),logo:full('assets/sl-logo.webp'),
-     image:full('assets/stanislav-ladnik.webp'),telephone:firm.tel,email:firm.email,
+     image:full('assets/'+portraits[page.variant||defaultVersion]),telephone:firm.tel,email:firm.email,
      address:{'@type':'PostalAddress',streetAddress:firm.street,addressLocality:firm.city,addressRegion:firm.state,postalCode:firm.zip,addressCountry:'US'},
      areaServed:{'@type':'City',name:'New York City'},founder:{'@type':'Person',name:'Stanislav Ladnik',jobTitle:'Founder and Managing Attorney'},
      knowsLanguage:['English',...firm.languages],sameAs:[firm.socials.LinkedIn,firm.socials.Instagram,firm.socials.Facebook]},

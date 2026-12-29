@@ -13,6 +13,9 @@ function pages(d){
 }
 const paths=pages(dir), titles=new Set(), urls=new Set()
 const sitemap=readFileSync(join(dir,'sitemap.xml'),'utf8')
+const portraits={A:'city',B:'office',C:'studio',D:'skyline'}
+const homeVersion=readFileSync(join(dir,'index.html'),'utf8').match(/data-version-id="([A-D])"/)?.[1]
+assert(homeVersion && (live || homeVersion==='A'),'Missing or incorrect default homepage')
 let count=0
 for (const file of paths){
   const html=readFileSync(file,'utf8')
@@ -36,7 +39,18 @@ for (const file of paths){
   assert.equal((html.match(/class="card-image"/g)||[]).length,(html.match(/class="choices cards"/g)||[]).length*2,file)
   const url=html.match(/rel="canonical" href="([^"]+)"/)[1]
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)[1])
-  assert(schema['@graph'].some(e=>e['@type']==='LegalService'),file)
+  const firm=schema['@graph'].find(e=>e['@type']==='LegalService')
+  assert(firm,file)
+  if (!route||alt||route==='about') {
+    const id=route==='about'?homeVersion:html.match(/data-version-id="([A-D])"/)?.[1]
+    const expected='assets/stanislav-ladnik-'+portraits[id]+'.webp'
+    const src=html.match(/<img class="portrait" src="([^"]+)"/)?.[1]
+    assert(src?.endsWith('/'+expected)&&firm.image.endsWith('/'+expected),file)
+    if (route!=='about') assert(html.includes('id="stanislav-ladnik"'),file)
+    else if (!live) for (const [version,name] of Object.entries(portraits)) {
+      assert(html.includes(`data-choice="${version}" data-portrait="../assets/stanislav-ladnik-${name}.webp"`),file)
+    }
+  }
   assert(!html.includes('[object Object]')&&!html.includes('undefined'),file)
   if (!alt) {
     assert(!urls.has(url),'Duplicate canonical '+url)

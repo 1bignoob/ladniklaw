@@ -6,12 +6,14 @@ The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the r
 
 ## Review
 
-| Version | Main action | SL mark |
-| --- | --- | --- |
-| [A](https://1bignoob.github.io/ladniklaw/) | Split photo cards | Small, in navigation |
-| [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Split photo cards | Large, beside the headline |
-| [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Gold and blue buttons | Small, in navigation |
-| [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | Gold and blue buttons | Large, beside the headline |
+| Version | Main action | SL mark | Portrait |
+| --- | --- | --- | --- |
+| [A](https://1bignoob.github.io/ladniklaw/) | Split photo cards | Small, in navigation | [City street](https://1bignoob.github.io/ladniklaw/#stanislav-ladnik) |
+| [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Split photo cards | Large, beside the headline | [Office](https://1bignoob.github.io/ladniklaw/home/cards-large/#stanislav-ladnik) |
+| [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Gold and blue buttons | Small, in navigation | [Studio](https://1bignoob.github.io/ladniklaw/home/buttons-small/#stanislav-ladnik) |
+| [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | Gold and blue buttons | Large, beside the headline | [Skyline](https://1bignoob.github.io/ladniklaw/home/buttons-large/#stanislav-ladnik) |
+
+The About page uses the portrait from the homepage selected in the current tab. A direct visit in a fresh tab defaults to A. The production build uses the selected portrait on both pages.
 
 Select A, B, C or D directly in the A/B bar. It sits at the right edge on desktop and just below the header on smaller screens. It remembers the chosen homepage for the current browser tab when you follow a service link. There is no analytics service, traffic allocation or collection of visitor information in the review tool.
 
@@ -43,4 +45,4 @@ Serve only the new release directory on the firm domain. Confirm how the host re
 
 The address, phone number, legal name, credentials and service descriptions came from the [firm homepage](https://ladniklaw.com/), [attorney profile](https://ladniklaw.com/about), [contact page](https://ladniklaw.com/contact), [immigration services](https://ladniklaw.com/practices/immigration) and [injury services](https://ladniklaw.com/practices/injury), including each of their eight linked service pages. The contact page also names medical malpractice. The service pages include official resources where applicable. Queens and Manhattan are service areas. Brooklyn is the only office shown.
 
-The display name and original circular SL artwork come from ladniklaw3. The attorney portrait comes from the firm's About page. The cityscape, family and crash are generated illustrations. Font licenses are in `assets/`. Have the firm review the display name, services, fees, service areas, legal copy and advertising disclosures before its main-domain launch.
+The display name and original circular SL artwork come from ladniklaw3. All four portraits are AI-assisted edits of the attorney photograph from the firm's About page. The cityscape, family and crash are generated illustrations. Font licenses are in `assets/`. Have the firm review the display name, portraits, services, fees, service areas, legal copy and advertising disclosures before its main-domain launch.

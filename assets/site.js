@@ -57,6 +57,10 @@ function setVersion() {
     else a.removeAttribute('aria-current')
   })
   document.querySelectorAll('[data-home]').forEach(a=>a.href=active.href)
+  // The shared About page follows the homepage selected in this tab.
+  const photo = document.querySelector('.profile .portrait')
+  const src = active.dataset.portrait
+  if (photo && src && photo.getAttribute('src') !== src) photo.src = src
 }
 if (location.protocol==='file:') {
   document.querySelectorAll('a[href$="/"]').forEach(a=>{
