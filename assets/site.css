@@ -182,9 +182,12 @@ details[open]>summary .i-chevron {transform:rotate(180deg)}
 .section-space :where(p:not(.kicker),ul) {font-size:clamp(1.035rem,1.3vw,1.16rem);font-weight:400;line-height:1.73;color:var(--body);margin-top:1.1em;text-wrap:pretty}
 .section-space p.lead {font:430 clamp(1.55rem,2.1vw,2rem)/1.3 var(--display);color:var(--ink)}
 .section-space .text-link {margin-top:24px}
-.portrait-wrap {position:relative;margin:0 0 16px 16px}
-.portrait-wrap:before {content:"";border:1px solid #bda26f;inset:25px 20px -16px -16px;position:absolute;border-radius:5px;z-index:-1}
-.portrait {width:100%;aspect-ratio:4/4.6;height:auto;object-fit:cover;object-position:50% 20%;border-radius:5px}
+.portrait-wrap {
+  --inset:clamp(7px,.75vw,11px);
+  width:100%;min-width:0;padding:var(--inset);overflow:hidden;
+  border:1px solid var(--gold);border-radius:calc(9px + var(--inset));background:#fffaf1;
+}
+.portrait {width:100%;aspect-ratio:4/4.6;height:auto;object-fit:cover;object-position:50% 12%;border-radius:8px}
 .profile .portrait {aspect-ratio:3/4}
 .faq-section {background:var(--cream)}
 .faq-list {border-top:1px solid #c9cbd0}
@@ -366,7 +369,7 @@ details[open]>summary .i-chevron {transform:rotate(180deg)}
   .feature,.split,.practice-catalog,.columns>div:has(.sidebar) {grid-template-columns:1fr;gap:40px}
   .section-space {padding-block:53px}
   .portrait-wrap {max-width:300px;margin-inline:auto}
-  .portrait {height:auto;aspect-ratio:1/1;object-position:center 15%}
+  .portrait {aspect-ratio:1/1;object-position:center 8%}
   .contact-band .wrap {align-items:flex-start;flex-direction:column;gap:28px}
   .contact-band .wrap>div+div {gap:24px}
   .mast .wrap {padding:26px 0 46px}
