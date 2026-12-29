@@ -43,7 +43,7 @@ if (out!==project) cpSync(join(project,'assets'),join(out,'assets'),{
 let route='', root='./'
 const link=path=>root+path
 // Keep the CSS and script in sync with newly published HTML on a cached Pages site.
-const revisions = new Map(['site.css','site.js','preview-ui.css','preview-ui.js','preview-qr.js'].map(name=>[
+const revisions = new Map(['site.css','site.js','preview-ui.css','preview-ui.js','preview-qr.js','preview-tour.css','preview-tour.js'].map(name=>[
   name, createHash('sha256').update(readFileSync(join(project,'assets',name))).digest('hex').slice(0,10)
 ]))
 const asset=name=>link('assets/'+name)+(revisions.has(name)?'?v='+revisions.get(name):'')

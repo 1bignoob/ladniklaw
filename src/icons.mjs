@@ -24,6 +24,7 @@ const paths = {
   talk:'<path d="M10 16H8l-5 3 1-5a7 7 0 1 1 13-6"/><path d="M22 15a5.7 5.7 0 0 1-1 3.2l.8 3.6-3.8-1.7A5.7 5.7 0 1 1 22 15Z"/><path d="M7 8h5M7 11h2"/>',
   globe:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4 6c4.8 2.4 11.2 2.4 16 0M4 18c4.8-2.4 11.2-2.4 16 0"/>',
   bank:'<path d="M1.5 7 12 2l10.5 5v1H1.5zM3 19h18M1.5 22h21M5 10.5V17m4.7-6.5V17m4.6-6.5V17m4.7-6.5V17"/>',
+  help:'<circle cx="12" cy="12" r="9.25"/><path d="M9 9a3 3 0 0 1 6 .2c0 2-3 2-3 4.4M12 17h.01" stroke-width="2"/>',
   plus:'<path d="M3 12h18M12 3v18"/>'
 }
 export function icon(name) {

@@ -8,6 +8,12 @@ The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the r
 
 [Start on mobile](https://1bignoob.github.io/ladniklaw/mobile/) · [Start on desktop](https://1bignoob.github.io/ladniklaw/preview/) · [Compare desktop and mobile](https://1bignoob.github.io/ladniklaw/preview/?view=compare&v=A) · [Compare A and D on two phones](https://1bignoob.github.io/ladniklaw/preview/?view=compare&v=A&vs=D)
 
+[Start the quick tour](https://1bignoob.github.io/ladniklaw/preview/?tour=1) to demonstrate the controls. The tour starts automatically on the first visit to either viewer in a browser. Choose **Next**, **Back** or **Skip tour**, or use the arrow keys and Escape. Replay it with **Quick tour** in the sidebar or the question mark on a phone. Append `tour=1` to a preview link to start the guide even after a previous visit. This flag is removed from the address once the viewer opens.
+
+The walkthrough demonstrates the four views, page and screen menus, design choices, QR code and full view. Its last step expands the working site in place and reveals the A/B bar. Finishing or skipping returns to the selected preview settings. Outside the tour, the full view arrow opens a separate tab.
+
+The mobile presets use CSS pixels. They are iPhone Pro (402 × 874), iPhone Pro Max (440 × 956), Android (360 × 800) and Small phone (375 × 667). Existing iPhone and Max links still work.
+
 Use the monitor or phone icon in the A/B bar on any page to open the viewer. The device menu keeps the current page, design and typewriter setting when you switch screens. Follow links inside the preview or use **Page**. In **Compare**, choose **Desktop + mobile** or a second design under **Compare with**.
 
 **Copy link** shares the current page, designs, device sizes and typing setting. **Open on phone** shows a QR code for the selected page on a real phone. The viewer uses the live site at different screen sizes. An actual device also shows the effects of its browser controls and rendering engine.
@@ -37,6 +43,8 @@ node src/check.mjs
 When a review build is ready, commit the regenerated pages and assets on `main`, then fast-forward `gh-pages` to that tested commit. GitHub Pages automatically publishes pushes to `gh-pages`.
 
 Register each new homepage once in `src/designs.mjs` with a unique uppercase ID, folder path, layout, logo size and portrait. Run the same build and checks. The A/B bar, device previews and comparison options all use that list. Shared pages come from the page list in `src/build.mjs`. The viewer template is in `src/review.mjs`, with styles and behavior in `assets/preview-ui.css` and `assets/preview-ui.js`. QR codes are generated locally using the code credited in `assets/preview-qr-license.txt`.
+
+Edit the walkthrough in `assets/preview-tour.js` and `assets/preview-tour.css`. The tour uses the generated design list and saves a first-visit flag in browser storage scoped to this project. The firm’s release build excludes the tour and all preview assets.
 
 ## Firm launch
 

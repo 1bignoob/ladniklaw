@@ -20,6 +20,7 @@ const homeVersion=readFileSync(join(dir,'index.html'),'utf8').match(/data-versio
 assert(homeVersion && (live || homeVersion==='A'),'Missing or incorrect default homepage')
 const viewers=['mobile','preview']
 for (const name of viewers) assert.equal(existsSync(join(dir,name,'index.html')),!live,name)
+for(const type of ['js','css']) assert.equal(existsSync(join(dir,'assets','preview-tour.'+type)),!live)
 let count=0
 for (const file of paths){
   const html=readFileSync(file,'utf8')
@@ -30,6 +31,10 @@ for (const file of paths){
     assert(!sitemap.includes('/'+route+'/</loc>'))
     assert.deepEqual([...html.matchAll(/data-design="([^"]+)"/g)].map(m=>m[1]),versions,file)
     assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]),['desktop','tablet','mobile','compare'])
+    for (const control of ['tour','tour-replay','tour-back','tour-next','tour-skip','tour-legend']) {
+      assert.equal(html.split('id="'+control+'"').length,2,control)
+    }
+    for (const type of ['js','css']) assert(html.includes('assets/preview-tour.'+type+'?v='))
     const options=[...html.matchAll(/<option value="([^"]*)"/g)].map(m=>m[1])
     assert.equal(new Set(options).size,options.length)
     for(const target of options)assert(existsSync(join(dir,target,'index.html')),target)
@@ -49,6 +54,7 @@ for (const file of paths){
   assert.match(html,/<meta name="description" content="[^"]{50,}">/)
   assert.equal(html.includes('name="robots" content="noindex,follow"'),!live,file)
   assert.equal(html.includes('id="ab"'),!live,file)
+  assert(!html.includes('preview-tour.'),file)
   assert(!html.includes('data-variant-name'),file)
   if (!live) assert(html.indexOf('id="ab"') < html.indexOf('<header class="site-header"'),file)
   assert.equal((html.match(/<button [^>]*data-typewriter="[^"]+"[^>]*aria-pressed="false"/g)||[]).length,live?0:1,file)

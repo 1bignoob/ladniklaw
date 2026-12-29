@@ -28,7 +28,9 @@ export function reviewPage({mode,pages,asset,esc,base}) {
   <meta name="description" content="Review Ladnik Law Group pages on a phone, tablet or desktop and compare homepage designs side by side.">
   <link rel="icon" href="${asset('sl-logo.webp')}">
   <link rel="stylesheet" href="${asset('preview-ui.css')}">
+  <link rel="stylesheet" href="${asset('preview-tour.css')}">
   <script defer src="${asset('preview-qr.js')}"></script>
+  <script defer src="${asset('preview-tour.js')}"></script>
   <script defer src="${asset('preview-ui.js')}"></script>
 </head>
 <body data-base="${esc(base.pathname)}">
@@ -36,7 +38,7 @@ export function reviewPage({mode,pages,asset,esc,base}) {
     <h1><img src="${asset('sl-logo.webp')}" width="36" height="36" alt=""> <span>Ladnik Law Group<small>Website preview</small></span></h1>
     <nav aria-label="Device preview">${views}</nav>
     <div class="actions">
-      <a id="open" href="../" title="Open site in a new tab" aria-label="Open site in a new tab" target="_blank" rel="noopener">${icon('upRight')}</a>
+      <a id="open" href="../" title="Open full view in a new tab" aria-label="Open full view in a new tab" target="_blank" rel="noopener">${icon('upRight')}</a>
       <button id="copy" type="button" aria-label="Copy link" title="Copy link">${icon('link')}<span>Copy link</span></button>
     </div>
   </header>
@@ -52,6 +54,7 @@ export function reviewPage({mode,pages,asset,esc,base}) {
     <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" title="Typewriter effect on the homepage">
       ${icon('typewriter')}<span>Typewriter</span><i aria-hidden="true"></i>
     </button>
+    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" title="Replay the quick tour">${icon('help')}<span>Quick tour</span>${icon('arrow')}</button>
     <button id="scan" type="button" aria-label="Show QR code for the current page" aria-haspopup="dialog">
       <span id="small-code"></span><span>Open on phone<small>Scan this code to see the page on your phone.</small></span>${icon('qr')}
     </button>
@@ -78,7 +81,37 @@ export function reviewPage({mode,pages,asset,esc,base}) {
     <a id="direct" target="_blank" rel="noopener" href="../">Open this page ${icon('upRight')}</a>
   </dialog>
   <dialog aria-label="Copy preview link" id="manual"><form method="dialog"><label>Preview link<input readonly></label><button>Done</button></form></dialog>
+  ${tourMarkup()}
   <div id="notice" role="status"></div>
 </body>
 </html>`
+}
+
+function tourMarkup() {
+  const letters=designs.map(d=>d.id).join(', ')
+  return `<dialog id="tour" aria-label="Quick tour" aria-describedby="tour-title tour-description">
+    <div id="tour-mask" aria-hidden="true"></div>
+    <div id="tour-ring" aria-hidden="true"></div>
+    <div id="tour-card">
+      <div class="tour-meta">
+        <span>Quick tour</span>
+        <span id="tour-count"></span>
+        <button type="button" id="tour-skip">Skip tour</button>
+      </div>
+      <div class="tour-track" aria-hidden="true"><i></i></div>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="tour-title"></h2>
+        <p id="tour-description"></p>
+        <ul id="tour-legend" hidden>
+          <li><b aria-label="${letters}">A/B</b><span>Pick a letter to switch homepage designs.</span></li>
+          <li>${icon('typewriter')}<span>Turn the animated headline on or off.</span></li>
+          <li><b>${icon('desktop')}${icon('mobile')}</b><span>Return to desktop or mobile preview.</span></li>
+        </ul>
+      </div>
+      <div class="tour-actions">
+        <button type="button" id="tour-back">${icon('arrow')} Back</button>
+        <button type="button" id="tour-next" autofocus><span>Next</span>${icon('arrow')}</button>
+      </div>
+    </div>
+  </dialog>`
 }

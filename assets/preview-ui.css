@@ -42,6 +42,8 @@ aside {min-width:0;display:flex;flex-direction:column;gap:clamp(16px,2.5vh,30px)
 select {display:block;appearance:none;width:100%;min-width:0;height:43px;font-size:14px;font-weight:550;
   text-overflow:ellipsis;padding:0 33px 0 13px;border-radius:8px;background:white;border:1px solid #cdd2da}
 select:hover {border-color:#939fb3}
+#size {font-size:clamp(12px,1vw,14px)}
+#size option {color:var(--ink)}
 .select .icon {position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;width:15px;height:15px}
 .designs {border-top:1px solid var(--rule);padding-top:clamp(17px,2.5vh,27px)}
 #versions {display:grid;gap:7px;margin-top:9px}
@@ -195,6 +197,14 @@ noscript a {text-decoration:underline}
   #copy {padding:0 8px}
   #copy .icon {display:none}
   .actions {gap:5px}
+}
+/* Keep the device and its resolution readable inside a compact native selector. */
+@media(max-width:460px),(min-width:711px) and (max-width:800px) {
+  .select[data-device] select {color:transparent}
+  .select[data-device]:before,.select[data-device]:after {
+    position:absolute;left:11px;pointer-events:none;line-height:1.05;white-space:nowrap}
+  .select[data-device]:before {content:attr(data-device);bottom:50%;font-size:12px;font-weight:650}
+  .select[data-device]:after {content:attr(data-resolution);top:53%;font-size:11px;color:var(--muted)}
 }
 @media(max-height:520px) and (max-width:900px) {
   header {grid-template-columns:auto minmax(0,1fr) auto;padding:4px 10px;gap:6px}

@@ -17,7 +17,7 @@ const profiles = {
     ['tablet','iPad',768,1024],['large-tablet','Large iPad',1024,1366],['landscape','Landscape',1180,820]
   ],
   mobile: [
-    ['iphone','iPhone',390,844],['max','iPhone Pro Max',430,932],['android','Android',360,800],['small','Small phone',375,667]
+    ['iphone','iPhone Pro',402,874],['max','iPhone Pro Max',440,956],['android','Android',360,800],['small','Small phone',375,667]
   ]
 }
 const chosen = Object.fromEntries(Object.keys(profiles).map(key=>[key,profiles[key][0]]))
@@ -25,6 +25,8 @@ const design = id => designs.find(b=>b.dataset.design===id)
 const view = id => views.find(b=>b.dataset.view===id)
 let mode, primary, secondary, typing, anchor
 let zoom = 0
+let tourView = ''
+const replayRequested = new URLSearchParams(location.search).get('tour')==='1'
 
 function readLocation() {
   const params = new URLSearchParams(location.search)
@@ -129,48 +131,61 @@ function showScreen(pane,kind,id) {
   frame.height=height
 }
 function scaleScreens() {
+  const level=tourView?0:zoom
   for(const pane of screens) {
     if (pane.hidden) continue
     const canvas=pane.querySelector('.canvas'), bounds=pane.querySelector('.bounds'), shell=pane.querySelector('.device')
     const w=shell.offsetWidth, h=shell.offsetHeight
     if(!w || !h)continue
     const fit=Math.min((canvas.clientWidth-8)/w,(canvas.clientHeight-8)/h,1)
-    const scale=Math.max(.05,fit*Math.pow(1.22,zoom))
+    const scale=Math.max(.05,fit*Math.pow(1.22,level))
     bounds.style.width=Math.round(w*scale)+'px'
     bounds.style.height=Math.round(h*scale)+'px'
     shell.style.transform='scale('+scale+')'
   }
-  $('#fit span').textContent=zoom ? Math.round(100*Math.pow(1.22,zoom))+'%' : 'Fit'
+  $('#fit span').textContent=level ? Math.round(100*Math.pow(1.22,level))+'%' : 'Fit'
   $('#in').disabled=zoom>=7
   $('#out').disabled=zoom<=-1
 }
-function deviceOptions() {
-  const pair=mode==='compare'
+function deviceOptions(device,otherId) {
+  const pair=device==='compare'
   $('#size-label').textContent=pair?'Compare with':'Screen size'
   if (pair) {
+    delete size.parentElement.dataset.device
+    delete size.parentElement.dataset.resolution
     const other=designs.filter(d=>d.dataset.design!==primary).map(b=>new Option('Two phones · '+primary+' + '+b.dataset.design,b.dataset.design))
     size.replaceChildren(new Option('Desktop + mobile',''),...other)
-    size.value=secondary
+    size.value=otherId
   } else {
-    size.replaceChildren(...profiles[mode].map(([key,label,w,h])=>new Option(label+' · '+w+' × '+h,key)))
-    size.value=chosen[mode][0]
+    size.replaceChildren(...profiles[device].map(([key,label,w,h])=>new Option(label+' · '+w+' × '+h,key)))
+    size.value=chosen[device][0]
+    const [,name,width,height]=chosen[device]
+    size.parentElement.dataset.device=name
+    size.parentElement.dataset.resolution=width+' × '+height
   }
+  size.title=size.selectedOptions[0].textContent
 }
-function render(push=false) {
-  try {sessionStorage.setItem(reviewKey,primary)} catch {}
-  views.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)))
-  designs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.design===primary)))
-  $('#typing').setAttribute('aria-checked',String(typing))
-  deviceOptions()
-  const pair=mode==='compare'
-  stage.dataset.layout=pair?(secondary?'phones':'devices'):'single'
-  showScreen(screens[0],pair?(secondary?'mobile':'desktop'):mode,primary)
-  if(pair) showScreen(screens[1],'mobile',secondary||primary)
+// A tour can demonstrate each device without changing the saved settings or share link.
+function displayDevices() {
+  const device=tourView||mode
+  const otherId=tourView?'':secondary
+  views.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===device)))
+  deviceOptions(device,otherId)
+  const pair=device==='compare'
+  stage.dataset.layout=pair?(otherId?'phones':'devices'):'single'
+  showScreen(screens[0],pair?(otherId?'mobile':'desktop'):device,primary)
+  if(pair) showScreen(screens[1],'mobile',otherId||primary)
   else {
     screens[1].hidden=true
     screens[1].querySelector('.device').replaceChildren()
   }
   scaleScreens()
+}
+function render(push=false) {
+  try {sessionStorage.setItem(reviewKey,primary)} catch {}
+  designs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.design===primary)))
+  $('#typing').setAttribute('aria-checked',String(typing))
+  displayDevices()
   $('#open').href=urlFor(primary,true)
   showCode($('#open').href)
   document.title=page.selectedOptions[0].textContent+' · '+view(mode).textContent.trim()+' '+primary+' | Ladnik Law'
@@ -250,3 +265,12 @@ screens.forEach(pane=>resize.observe(pane.querySelector('.canvas')))
 window.addEventListener('resize',scaleScreens)
 readLocation()
 render()
+if (window.setupPreviewTour) window.setupPreviewTour({
+  key:'ladnik-tour:'+document.body.dataset.base,
+  force:replayRequested,
+  showDevice(device) {
+    if (device===tourView) return
+    tourView=device
+    displayDevices()
+  }
+})
