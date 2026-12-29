@@ -15,9 +15,17 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../../assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=95a38ee160">
+  <script>
+    try {
+      if (localStorage.getItem("ladnik-typewriter:/ladniklaw/") === 'on') {
+        document.documentElement.classList.add('typing-pending')
+        document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('typing-pending'))
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css?v=8a2bc94c8f">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LegalService","@id":"https://1bignoob.github.io/ladniklaw/#office","name":"The Law Office of Stanislav Ladnik, P.C.","alternateName":"Ladnik Law Group","url":"https://1bignoob.github.io/ladniklaw/","logo":"https://1bignoob.github.io/ladniklaw/assets/sl-logo.webp","image":"https://1bignoob.github.io/ladniklaw/assets/stanislav-ladnik.webp","telephone":"+17183623111","email":"LadnikLaw@gmail.com","address":{"@type":"PostalAddress","streetAddress":"1620A Voorhies Avenue","addressLocality":"Brooklyn","addressRegion":"NY","postalCode":"11235","addressCountry":"US"},"areaServed":{"@type":"City","name":"New York City"},"founder":{"@type":"Person","name":"Stanislav Ladnik","jobTitle":"Founder and Managing Attorney"},"knowsLanguage":["English","Russian","Ukrainian","Serbian","Croatian","Montenegrin","Bosnian","French","Polish"],"sameAs":["https://www.linkedin.com/in/stanislav-ladnik-40280419/","https://www.instagram.com/ladniklawyer/","https://www.facebook.com/personalinjurybrooklyn"]},{"@type":"WebSite","@id":"https://1bignoob.github.io/ladniklaw/#site","url":"https://1bignoob.github.io/ladniklaw/","name":"Ladnik Law Group","publisher":{"@id":"https://1bignoob.github.io/ladniklaw/#office"}},{"@type":"WebPage","@id":"https://1bignoob.github.io/ladniklaw/#page","name":"Brooklyn Immigration & Personal Injury Lawyers | Ladnik Law","url":"https://1bignoob.github.io/ladniklaw/","description":"Ladnik Law Group helps New Yorkers with immigration and personal injury cases. Call our Brooklyn office at (718) 362-3111 for a free consultation.","inLanguage":"en-US","isPartOf":{"@id":"https://1bignoob.github.io/ladniklaw/#site"},"about":{"@id":"https://1bignoob.github.io/ladniklaw/#office"}}]}</script>
-  <script defer src="../../assets/site.js?v=398723f294"></script>
+  <script defer src="../../assets/site.js?v=c50e70d4cb"></script>
 </head>
 <body data-version-id="D" data-base="/ladniklaw/">
   <a class="skip" href="#main">Skip to content</a>
@@ -41,6 +49,9 @@
   <nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
     <span class="ab-status" data-variant-name>Buttons · Large logo</span>
+    <button type="button" data-typewriter="ladnik-typewriter:/ladniklaw/" aria-label="Homepage typewriter effect" aria-pressed="false">
+      <svg aria-hidden="true" class="icon i-typewriter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10V3h13v7M9 6.5h6M2 10h20"/><path d="m4.5 10-2 8.5A2 2 0 0 0 4.5 21h15a2 2 0 0 0 2-2.5l-2-8.5"/><path d="M7 14h.3m3 0h.3m3 0h.3m3 0h.3M8 17.5h8" stroke-width="2"/></svg><span aria-hidden="true">Typewriter</span>
+    </button>
     <a data-choice="A" href="../../" aria-label="A — Cards, small logo"><b>A</b><span>Cards · Small logo</span></a><a data-choice="B" href="../../home/cards-large/" aria-label="B — Cards, large logo"><b>B</b><span>Cards · Large logo</span></a><a data-choice="C" href="../../home/buttons-small/" aria-label="C — Buttons, small logo"><b>C</b><span>Buttons · Small logo</span></a><a data-choice="D" href="../../home/buttons-large/" aria-label="D — Buttons, large logo" aria-current="page"><b>D</b><span>Buttons · Large logo</span></a>
   </nav>
   <main id="main"><section class="hero hero-seal hero-buttons">

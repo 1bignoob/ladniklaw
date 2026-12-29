@@ -7,6 +7,7 @@ const paths = {
   pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
   mail:'<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
   menu:'<path d="M2 6h20M2 12h20M2 18h20"/>',
+  typewriter:'<path d="M5.5 10V3h13v7M9 6.5h6M2 10h20"/><path d="m4.5 10-2 8.5A2 2 0 0 0 4.5 21h15a2 2 0 0 0 2-2.5l-2-8.5"/><path d="M7 14h.3m3 0h.3m3 0h.3m3 0h.3M8 17.5h8" stroke-width="2"/>',
   close:'<path d="M5 5l14 14M5 19 19 5"/>',
   check:'<path d="m4 12 5 5L20 6"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',

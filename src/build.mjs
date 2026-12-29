@@ -83,9 +83,23 @@ function switcher(variant){
   return `<nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
     <span class="ab-status" data-variant-name>${current[2]} · ${current[3]}</span>
+    <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="false">
+      ${icon('typewriter')}<span aria-hidden="true">Typewriter</span>
+    </button>
     ${list(homes,([id,path,style,size])=>`<a data-choice="${id}" href="${link(path)}" aria-label="${id} — ${style}, ${size.toLowerCase()}"${id===current[0]?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${style} · ${size}</span></a>`)}
   </nav>`
 }
+// Prevent a flash of the complete headline on replay. A failed script still leaves readable text.
+const typewriterKey = 'ladnik-typewriter:' + base.pathname
+const prepareTypewriter = `<script>
+    try {
+      if (localStorage.getItem(${JSON.stringify(typewriterKey)}) === 'on') {
+        document.documentElement.classList.add('typing-pending')
+        document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('typing-pending'))
+      }
+    } catch {}
+  </script>
+  `
 function footer(){
   return `<footer class="site-footer">
     <div class="wrap">
@@ -293,7 +307,7 @@ for (const p of pages){
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="${asset('newsreader.woff2')}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="${asset('site.css')}">
+  ${p.variant && !publish ? prepareTypewriter : ''}<link rel="stylesheet" href="${asset('site.css')}">
   <script type="application/ld+json">${schema(p,canonical,title,desc)}</script>
   <script defer src="${asset('site.js')}"></script>
 </head>

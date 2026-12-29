@@ -39,7 +39,7 @@ document.addEventListener('keydown', event => {
 })
 document.documentElement.classList.add('js')
 
-// Remember only the selected homepage for this tab and project. No analytics or cookies.
+// Remember the selected homepage for this tab and project. No analytics or cookies.
 function setVersion() {
   if (!chooser) return
   const options = [...chooser.querySelectorAll('[data-choice]')]
@@ -65,3 +65,82 @@ if (location.protocol==='file:') {
 }
 setVersion()
 window.addEventListener('pageshow', () => { closePanels(); showNav(false); setVersion() })
+
+// An opt-in preview shared by the four homepages. The original HTML stays readable without JS.
+function setupTypewriter(button) {
+  const key = button.dataset.typewriter
+  const line = document.querySelector('.hero h1 em')
+  const heading = line?.closest('h1')
+  const label = heading?.textContent
+  const phrases = [line?.textContent, 'on your side.', 'fighting for you.', 'every step of the way.']
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const enabled = () => button.getAttribute('aria-pressed') === 'true'
+  let timer
+
+  function play(index) {
+    const phrase = phrases[index]
+    const next = () => play((index + 1) % phrases.length)
+    if (reduced.matches) {
+      line.textContent = phrase
+      timer = setTimeout(next, 3000)
+      return
+    }
+    let count = 0
+    function type() {
+      line.textContent = phrase.slice(0, ++count)
+      if (count < phrase.length) {
+        timer = setTimeout(type, 90)
+      } else {
+        line.classList.add('holding')
+        timer = setTimeout(erase, 3000)
+      }
+    }
+    function erase() {
+      line.classList.remove('holding')
+      line.textContent = phrase.slice(0, --count)
+      timer = count ? setTimeout(erase, 45) : setTimeout(next, 260)
+    }
+    type()
+  }
+
+  function render(on) {
+    clearTimeout(timer)
+    button.setAttribute('aria-pressed', String(on))
+    if (!line) return
+    line.classList.remove('holding')
+    line.classList.toggle('typing', on && !reduced.matches)
+    if (on) {
+      // Give screen readers a steady heading throughout the animation.
+      heading.setAttribute('aria-label', label)
+      line.setAttribute('aria-hidden', 'true')
+      play(0)
+    } else {
+      line.textContent = phrases[0]
+      line.removeAttribute('aria-hidden')
+      heading.removeAttribute('aria-label')
+    }
+  }
+
+  button.addEventListener('click', () => {
+    const on = !enabled()
+    render(on)
+    try {
+      if (on) localStorage.setItem(key, 'on')
+      else localStorage.removeItem(key)
+    } catch { /* Still preview on this page when storage is blocked. */ }
+  })
+  reduced.addEventListener('change', () => { if (enabled()) render(true) })
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) render(event.newValue === 'on')
+  })
+  function restore() {
+    try {
+      const saved = localStorage.getItem(key) === 'on'
+      if (saved !== enabled()) render(saved)
+    } catch {}
+  }
+  window.addEventListener('pageshow', event => { if (event.persisted) restore() })
+  restore()
+}
+const typewriterButton = chooser?.querySelector('[data-typewriter]')
+if (typewriterButton) setupTypewriter(typewriterButton)

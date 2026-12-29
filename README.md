@@ -15,6 +15,8 @@ The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the r
 
 Select A, B, C or D directly in the A/B bar. It sits at the right edge on desktop and just below the header on smaller screens. It remembers the chosen homepage for the current browser tab when you follow a service link. There is no analytics service, traffic allocation or collection of visitor information in the review tool.
 
+The typewriter icon is the first button in the A/B bar. The effect starts off. Select the icon to preview the rotating headline, then refresh or switch homepages to replay it from the beginning. The gold button indicates that the effect is on. The choice is saved in this browser for this project until you turn it off or clear site data. With reduced motion enabled, each phrase appears in full for three seconds without a blinking cursor.
+
 ## Maintenance
 
 The generator and validator run in Node.js 20 or later, without an install step. From the project root, edit the firm details, practice content, service areas and FAQs in `src/content.mjs`, the page templates in `src/build.mjs`, and the appearance or navigation in `assets/site.css` and `assets/site.js`. Rebuild the review files with these commands.

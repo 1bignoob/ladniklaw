@@ -85,26 +85,34 @@ details[open]>summary .i-chevron {transform:rotate(180deg)}
 }
 .ab-label {font-size:.74rem;font-weight:700;text-align:center;line-height:32px;letter-spacing:.03em}
 .ab-status {display:none}
-.preview a {position:relative;display:flex;border-radius:7px;align-items:center}
+.preview :is(a,button) {position:relative;display:flex;border-radius:7px;align-items:center}
+.preview button {order:-1;justify-content:center;width:39px;height:39px;box-shadow:inset 0 0 0 1px #d8c6a0}
+html:not(.js) .preview button {visibility:hidden}
+.preview button .icon {width:21px;height:21px}
+.preview button[aria-pressed=true] {background:var(--sun);box-shadow:inset 0 0 0 1px #b08a46}
+.preview button span:after {content:" · Off"}
+.preview button[aria-pressed=true] span:after {content:" · On";color:var(--sun)}
 .preview b {font-size:.95rem;font-weight:650;display:grid;place-items:center;width:39px;height:40px}
 .preview a[aria-current] {color:white;background:var(--navy);box-shadow:inset 0 0 0 1px #10264d}
-.preview a:not([aria-current]):is(:hover,:focus-visible) {background:#f5e6c7}
-.preview a:focus-visible {outline-offset:0}
-.preview a span {position:absolute;right:calc(100% + 14px);padding:9px 14px;background:var(--midnight);
+.preview :is(a:not([aria-current]),button[aria-pressed=false]):is(:hover,:focus-visible) {background:#f5e6c7}
+.preview :is(a,button):focus-visible {outline-offset:0}
+.preview :is(a,button) span {position:absolute;right:calc(100% + 14px);padding:9px 14px;background:var(--midnight);
   font-size:.84rem;font-weight:550;color:#fff;white-space:nowrap;border-radius:6px;
   pointer-events:none;opacity:0;transform:translateX(5px);transition:opacity .15s,transform .15s}
-.preview a:is(:hover,:focus-visible) span {opacity:1;transform:none}
+.preview :is(a,button):is(:hover,:focus-visible) span {opacity:1;transform:none}
 @media(max-width:999px) {
   .preview {position:relative;top:auto;flex-direction:row;align-items:center;gap:4px;
     padding:4px 5%;border:0;border-bottom:1px solid #e1d6bf;border-radius:0;box-shadow:none;background:var(--cream)}
   .ab-label {font-size:.81rem}
   .ab-status {display:block;margin-right:auto;margin-left:6px;padding-left:11px;border-left:1px solid #c8b589;
-    line-height:1.1;color:#43516a;font-weight:500;font-size:.8rem}
-  .preview a span {display:none}
+    line-height:1.1;color:#43516a;font-weight:500;font-size:.8rem;text-wrap:balance}
+  .preview :is(a,button) span {display:none}
+  .preview button {order:0;flex:none;height:36px;width:38px;margin-inline:4px}
   .preview b {width:44px;height:38px}
 }
 @media(max-width:420px) {
   .preview {gap:1px;padding:3px 3.8%}
+  .preview button {width:35px;height:35px}
   .preview b {width:10.1vw;font-size:.87rem}
   .ab-status {font-size:clamp(.67rem,3.02vw,.8rem);padding-left:7px;margin-left:6px}
   .ab-label {font-size:.74rem}
@@ -125,6 +133,14 @@ details[open]>summary .i-chevron {transform:rotate(180deg)}
 .hero .kicker {font-size:clamp(.71rem,.87vw,.86rem);letter-spacing:.19em;margin-bottom:clamp(22px,3.1svh,40px)}
 .hero h1 {font:430 clamp(4.65rem,min(7vw,11.9svh),7rem)/.96 var(--display);letter-spacing:-.035em;text-shadow:0 3px 16px #09193220;margin-bottom:-.09em}
 .hero h1 em {font-weight:400;color:#edca87;letter-spacing:-.035em}
+.typing-pending .hero h1 em {visibility:hidden}
+.hero h1 em[aria-hidden=true] {text-shadow:0 .02em .06em #071831b3,0 .04em .25em #07183199}
+.hero h1 em.typing {white-space:pre}
+.hero h1 em.typing:after {content:"";display:inline-block;width:max(2px,.032em);height:.71em;
+  margin-left:.08em;vertical-align:middle;transform:translateY(-.065em);background:currentColor;
+  border-radius:1px;box-shadow:0 0 .08em #07183180}
+.hero h1 em.holding:after {animation:caret-blink 1s steps(1,end) 3}
+@keyframes caret-blink {50% {opacity:0}}
 .large-seal {width:clamp(130px,12vw,192px);height:auto;flex:none;filter:drop-shadow(0 8px 18px #03102645)}
 .hero-seal h1 {font-size:clamp(4.2rem,min(6.3vw,10.6svh),6.6rem)}
 .hero-seal .backdrop:after {background:linear-gradient(0deg,#071831 5%,#071831ed 14%,#07183107 62%),linear-gradient(90deg,#071831ef 0%,#071831a6 46%,#07183114 80%)}
