@@ -2,7 +2,7 @@
 const nav = document.querySelector('#primary')
 const toggle = document.querySelector('.menu-toggle')
 const chooser = document.querySelector('#ab')
-const panels = Array.from(document.querySelectorAll('.nav-drop, #ab'))
+const panels = Array.from(document.querySelectorAll('.nav-drop'))
 const mobile = matchMedia('(max-width: 1079px)')
 const closePanels = except => panels.forEach(panel => {
   if (panel !== except) panel.open = false
@@ -11,19 +11,18 @@ function showNav(open) {
   toggle.setAttribute('aria-expanded', String(open))
   toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation')
   nav.classList.toggle('expanded', open)
-  if (!open) closePanels(chooser)
+  if (!open) closePanels()
 }
 toggle.addEventListener('click', () => {
-  if (chooser) chooser.open = false
   showNav(!nav.classList.contains('expanded'))
 })
 mobile.addEventListener('change', () => showNav(false))
 document.addEventListener('click', event => {
   if (!event.target.closest('.site-header')) showNav(false)
-  closePanels(event.target.closest('.nav-drop, #ab'))
+  closePanels(event.target.closest('.nav-drop'))
 })
 document.addEventListener('focusin', event => {
-  const current=event.target.closest('.nav-drop, #ab')
+  const current=event.target.closest('.nav-drop')
   closePanels(current)
   if (!event.target.closest('.site-header')) showNav(false)
 })
@@ -52,7 +51,7 @@ function setVersion() {
     else id=sessionStorage.getItem(key)
   } catch { /* Storage can be disabled by the browser. */ }
   const active=options.find(a=>a.dataset.choice===id)||options[0]
-  document.querySelector('[data-version]').textContent=active.dataset.choice
+  chooser.querySelector('[data-variant-name]').textContent=active.querySelector('span').textContent
   options.forEach(a=>{
     if (a===active) a.setAttribute('aria-current',body.versionId?'page':'true')
     else a.removeAttribute('aria-current')

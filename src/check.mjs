@@ -28,6 +28,9 @@ for (const file of paths){
   assert.match(html,/<meta name="description" content="[^"]{50,}">/)
   assert.equal(html.includes('name="robots" content="noindex,follow"'),!live,file)
   assert.equal(html.includes('id="ab"'),!live,file)
+  const choices=[...html.matchAll(/data-choice="([A-D])"/g)].map(match=>match[1]).join('')
+  assert.equal(choices,live?'':'ABCD',file)
+  assert.equal((html.match(/class="card-image"/g)||[]).length,(html.match(/class="choices cards"/g)||[]).length*2,file)
   const url=html.match(/rel="canonical" href="([^"]+)"/)[1]
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)[1])
   assert(schema['@graph'].some(e=>e['@type']==='LegalService'),file)
@@ -39,7 +42,8 @@ for (const file of paths){
   }
   for(const [_,target] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     if(/^(https:|mailto:|tel:|#)/.test(target))continue
-    const disk=resolve(dirname(file),target.endsWith('/')?target+'index.html':target)
+    const clean=target.split('?')[0]
+    const disk=resolve(dirname(file),clean.endsWith('/')?clean+'index.html':clean)
     assert(disk.startsWith(dir+sep)&&existsSync(disk),'Broken reference '+target+' in '+file)
     count++
   }

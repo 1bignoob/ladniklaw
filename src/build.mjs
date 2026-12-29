@@ -1,4 +1,5 @@
-import {mkdirSync,writeFileSync,cpSync} from 'node:fs'
+import {mkdirSync,writeFileSync,cpSync,readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {join, resolve, dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {firm, groups, services, locations, faqs} from './content.mjs'
@@ -37,7 +38,11 @@ if (out!==project) cpSync(join(project,'assets'),join(out,'assets'),{recursive:t
 
 let route='', root='./'
 const link=path=>root+path
-const asset=name=>link('assets/'+name)
+// Keep the CSS and script in sync with newly published HTML on a cached Pages site.
+const revisions = new Map(['site.css','site.js'].map(name=>[
+  name, createHash('sha256').update(readFileSync(join(project,'assets',name))).digest('hex').slice(0,10)
+]))
+const asset=name=>link('assets/'+name)+(revisions.has(name)?'?v='+revisions.get(name):'')
 const homeLink=(label,cls='')=>`<a class="${cls}" data-home href="${root}">${label}</a>`
 const navLink=(path,label,cls='')=>`<a class="${cls}" href="${link(path)}"${path===route?' aria-current="page"':''}>${esc(label)}</a>`
 const external=([label,url])=>`<a class="resource" href="${esc(url)}">${esc(label)} ${icon('upRight')}</a>`
@@ -47,7 +52,8 @@ const logo=cls=>`<img class="${cls}" width="388" height="387" src="${asset('sl-l
 const brand=(big=false)=>homeLink(`${big?'':logo('seal')}<span class="wordmark">Ladnik Law Group<small>Injury &amp; Immigration Attorneys</small></span>`,'brand')
 function scene(name,cls='scene',priority=false) {
   const bridge=name==='brooklyn-bridge'
-  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${bridge?1120:740}w, ${asset(name+'.webp')} ${bridge?1921:1320}w" sizes="${bridge?'100vw':'(max-width: 720px) 100vw, (max-width: 1440px) 46vw, 680px'}" alt="" width="${bridge?1921:1320}" height="${bridge?819:660}" ${priority?'fetchpriority="high"':'loading="eager"'}>`
+  const sizes=cls==='card-photo'?'(max-width: 720px) 42vw, (max-width: 1440px) 21vw, 290px':bridge?'100vw':'(max-width: 720px) 100vw, 70vw'
+  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${bridge?1120:740}w, ${asset(name+'.webp')} ${bridge?1921:1320}w" sizes="${sizes}" alt="" width="${bridge?1921:1320}" height="${bridge?819:660}" ${priority?'fetchpriority="high"':'loading="eager"'}>`
 }
 const kicker=t=>`<p class="kicker">${esc(t)}</p>`
 const menuGroup=([key,g])=>`<div>${navLink(area(key),g.name,'group-link')}${list(items(key),s=>navLink(area(s.slug),s.name))}</div>`
@@ -73,11 +79,12 @@ function header(large){
 }
 function switcher(variant){
   if(publish)return ''
-  return `<aside aria-label="Homepage comparison" class="preview"><details id="ab">
-    <summary>${icon('grid')}<span>A/B <span class="test-long">Testing</span></span><b data-version>${variant||'A'}</b>${icon('chevron')}</summary>
-    <div class="versions"><p>Compare homepages</p>
-    ${list(homes,([id,path,style,size])=>`<a data-choice="${id}" href="${link(path)}"${id===variant?' aria-current="page"':''}><b>${id}</b><span>${style} <em>·</em> ${size}</span>${icon('check')}</a>`)}
-    </div></details></aside>`
+  const current=homes.find(([id])=>id===variant)||homes[0]
+  return `<nav class="preview" id="ab" aria-label="Compare homepage designs">
+    <span class="ab-label" aria-hidden="true">A/B</span>
+    <span class="ab-status" data-variant-name>${current[2]} · ${current[3]}</span>
+    ${list(homes,([id,path,style,size])=>`<a data-choice="${id}" href="${link(path)}" aria-label="${id} — ${style}, ${size.toLowerCase()}"${id===current[0]?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${style} · ${size}</span></a>`)}
+  </nav>`
 }
 function footer(){
   return `<footer class="site-footer">
@@ -97,10 +104,10 @@ function footer(){
 function choices(buttons=false,labels='Explore practice'){
   return `<div class="choices ${buttons?'buttons':'cards'}">${list(groupList,([key,g])=>`
     <a class="choice ${key}" href="${link(area(key))}">
-      ${buttons?'':scene(g.image,'card-photo')}
       <span class="choice-inner">${icon(g.icon)}<span class="choice-title">${g.name}</span>
         <span class="choice-action">${buttons?'':labels} ${icon('arrow')}</span>
       </span>
+      ${buttons?'':`<span class="card-image">${scene(g.image,'card-photo')}</span>`}
     </a>`)}</div>`
 }
 const highlights=()=>`<div class="highlights"><div class="wrap">
@@ -292,8 +299,9 @@ for (const p of pages){
 </head>
 <body data-version-id="${p.variant||''}" data-base="${base.pathname}">
   ${header(['B','D'].includes(p.variant))}
+  ${switcher(p.variant)}
   <main id="main">${p.variant?'':mast(p)}${p.body()}</main>
-  ${footer()}${switcher(p.variant)}
+  ${footer()}
 </body></html>`)
 }
 write('.nojekyll','')

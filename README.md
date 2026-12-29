@@ -8,12 +8,12 @@ The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the r
 
 | Version | Main action | SL mark |
 | --- | --- | --- |
-| [A](https://1bignoob.github.io/ladniklaw/) | Linked photo cards | Small, in navigation |
-| [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Linked photo cards | Large, beside the headline |
+| [A](https://1bignoob.github.io/ladniklaw/) | Split photo cards | Small, in navigation |
+| [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Split photo cards | Large, beside the headline |
 | [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Gold and blue buttons | Small, in navigation |
 | [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | Gold and blue buttons | Large, beside the headline |
 
-Use the A/B tab at the right edge. It remembers the chosen homepage for the current browser tab when you follow a service link. There is no analytics service, traffic allocation or collection of visitor information in the review tool.
+Select A, B, C or D directly in the A/B bar. It sits at the right edge on desktop and just below the header on smaller screens. It remembers the chosen homepage for the current browser tab when you follow a service link. There is no analytics service, traffic allocation or collection of visitor information in the review tool.
 
 ## Maintenance
 
