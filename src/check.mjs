@@ -1,0 +1,53 @@
+// Run from the project root after building the site. No network access required.
+import {existsSync, readdirSync, readFileSync} from 'node:fs'
+import {join,resolve,relative,dirname,sep} from 'node:path'
+import assert from 'node:assert/strict'
+const dir=resolve(process.argv[2]||'.')
+const live=process.argv.includes('--production')
+function pages(d){
+  return readdirSync(d,{withFileTypes:true}).flatMap(e=>{
+    const path=join(d,e.name)
+    if(e.name.startsWith('.')||e.name==='node_modules'||e.name==='src') return []
+    return e.isDirectory()?pages(path):e.name==='index.html'?[path]:[]
+  })
+}
+const paths=pages(dir), titles=new Set(), urls=new Set()
+const sitemap=readFileSync(join(dir,'sitemap.xml'),'utf8')
+let count=0
+for (const file of paths){
+  const html=readFileSync(file,'utf8')
+  const route=relative(dir,dirname(file)).split(sep).join('/')
+  const alt=route.startsWith('home/')
+  const title=html.match(/<title>(.+?)<\/title>/)?.[1]
+  assert(title && !title.includes('undefined'),file)
+  if (!alt) {
+    assert(!titles.has(title),'Duplicate title '+title)
+    titles.add(title)
+  }
+  assert.equal((html.match(/<h1[> ]/g)||[]).length,1,file)
+  assert.match(html,/<meta name="description" content="[^"]{50,}">/)
+  assert.equal(html.includes('name="robots" content="noindex,follow"'),!live,file)
+  assert.equal(html.includes('id="ab"'),!live,file)
+  const url=html.match(/rel="canonical" href="([^"]+)"/)[1]
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)[1])
+  assert(schema['@graph'].some(e=>e['@type']==='LegalService'),file)
+  assert(!html.includes('[object Object]')&&!html.includes('undefined'),file)
+  if (!alt) {
+    assert(!urls.has(url),'Duplicate canonical '+url)
+    assert(sitemap.includes('<loc>'+url+'</loc>'),file)
+    urls.add(url)
+  }
+  for(const [_,target] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+    if(/^(https:|mailto:|tel:|#)/.test(target))continue
+    const disk=resolve(dirname(file),target.endsWith('/')?target+'index.html':target)
+    assert(disk.startsWith(dir+sep)&&existsSync(disk),'Broken reference '+target+' in '+file)
+    count++
+  }
+  for(const [,set] of html.matchAll(/srcset="([^"]+)"/g)){
+    for(const item of set.split(','))assert(existsSync(resolve(dirname(file),item.trim().split(' ')[0])),file)
+  }
+}
+assert.equal(paths.length,live?20:23)
+assert.equal(urls.size,20)
+assert.equal(urls.size,(sitemap.match(/<loc>/g)||[]).length)
+console.log('Validated',paths.length,'pages,',urls.size,'canonical URLs and',count,'internal references.')
