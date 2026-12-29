@@ -15,9 +15,26 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../../assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=c2dfcc07a1">
+  <script>
+    {
+      const frame = window.frameElement?.dataset
+      const params = new URLSearchParams(location.search)
+      const root = document.documentElement
+      if (frame?.previewDesign) root.classList.add('framed')
+      const id = frame?.previewDesign || params.get('v')
+      if (id) root.dataset.design = id
+      const typing = frame?.typing || params.get('typing')
+      try {
+        if (!frame?.previewDesign && ['on','off'].includes(typing)) {
+          if (typing === 'on') localStorage.setItem("ladnik-typewriter:/ladniklaw/",'on')
+          else localStorage.removeItem("ladnik-typewriter:/ladniklaw/")
+        }
+      } catch {}
+    }
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css?v=6358b7b304">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LegalService","@id":"https://1bignoob.github.io/ladniklaw/#office","name":"The Law Office of Stanislav Ladnik, P.C.","alternateName":"Ladnik Law Group","url":"https://1bignoob.github.io/ladniklaw/","logo":"https://1bignoob.github.io/ladniklaw/assets/sl-logo.webp","image":"https://1bignoob.github.io/ladniklaw/assets/stanislav-ladnik-city.webp","telephone":"+17183623111","email":"LadnikLaw@gmail.com","address":{"@type":"PostalAddress","streetAddress":"1620A Voorhies Avenue","addressLocality":"Brooklyn","addressRegion":"NY","postalCode":"11235","addressCountry":"US"},"areaServed":{"@type":"City","name":"New York City"},"founder":{"@type":"Person","name":"Stanislav Ladnik","jobTitle":"Founder and Managing Attorney"},"knowsLanguage":["English","Russian","Ukrainian","Serbian","Croatian","Montenegrin","Bosnian","French","Polish"],"sameAs":["https://www.linkedin.com/in/stanislav-ladnik-40280419/","https://www.instagram.com/ladniklawyer/","https://www.facebook.com/personalinjurybrooklyn"]},{"@type":"WebSite","@id":"https://1bignoob.github.io/ladniklaw/#site","url":"https://1bignoob.github.io/ladniklaw/","name":"Ladnik Law Group","publisher":{"@id":"https://1bignoob.github.io/ladniklaw/#office"}},{"@type":"WebPage","@id":"https://1bignoob.github.io/ladniklaw/locations/manhattan/#page","name":"Manhattan Immigration & Personal Injury Lawyers | Ladnik Law","url":"https://1bignoob.github.io/ladniklaw/locations/manhattan/","description":"Immigration and injury consultations for Manhattan residents through our Brooklyn office. Find New York County Civil Court directions and contact information.","inLanguage":"en-US","isPartOf":{"@id":"https://1bignoob.github.io/ladniklaw/#site"},"about":{"@id":"https://1bignoob.github.io/ladniklaw/#office"},"breadcrumb":{"@id":"https://1bignoob.github.io/ladniklaw/locations/manhattan/#trail"}},{"@type":"BreadcrumbList","@id":"https://1bignoob.github.io/ladniklaw/locations/manhattan/#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://1bignoob.github.io/ladniklaw/"},{"@type":"ListItem","position":2,"name":"Locations","item":"https://1bignoob.github.io/ladniklaw/locations/"},{"@type":"ListItem","position":3,"name":"Manhattan","item":"https://1bignoob.github.io/ladniklaw/locations/manhattan/"}]}]}</script>
-  <script defer src="../../assets/site.js?v=3bce3dee37"></script>
+  <script defer src="../../assets/site.js?v=473573441f"></script>
 </head>
 <body data-version-id="" data-base="/ladniklaw/">
   <a class="skip" href="#main">Skip to content</a>
@@ -27,10 +44,14 @@
       <svg aria-hidden="true" class="icon i-typewriter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10V3h13v7M9 6.5h6M2 10h20"/><path d="m4.5 10-2 8.5A2 2 0 0 0 4.5 21h15a2 2 0 0 0 2-2.5l-2-8.5"/><path d="M7 14h.3m3 0h.3m3 0h.3m3 0h.3M8 17.5h8" stroke-width="2"/></svg><span aria-hidden="true">Typewriter</span>
     </button>
     <a data-choice="A" href="../../" aria-label="A — Cards, small logo" aria-current="true"><b>A</b><span>Cards · Small logo</span></a><a data-choice="B" href="../../home/cards-large/" aria-label="B — Cards, large logo"><b>B</b><span>Cards · Large logo</span></a><a data-choice="C" href="../../home/buttons-small/" aria-label="C — Buttons, small logo"><b>C</b><span>Buttons · Small logo</span></a><a data-choice="D" href="../../home/buttons-large/" aria-label="D — Buttons, large logo"><b>D</b><span>Buttons · Large logo</span></a>
+    <div class="devices" role="group" aria-label="Device preview">
+      <a data-device="desktop" href="../../preview/?v=A&amp;page=locations%2Fmanhattan" aria-label="Desktop preview"><svg aria-hidden="true" class="icon i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></svg><span>Desktop preview</span></a>
+      <a data-device="mobile" href="../../mobile/?v=A&amp;page=locations%2Fmanhattan" aria-label="Mobile preview"><svg aria-hidden="true" class="icon i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.5" width="13" height="21" rx="2.6"/><path d="M10.5 19.4h3"/></svg><span>Mobile preview</span></a>
+    </div>
   </nav>
   <script>
     // Start at the real page header before first paint. The strip stays reachable by scrolling up.
-    {
+    if (!document.documentElement.classList.contains('framed')) {
       const strip = document.getElementById('ab')
       const compact = matchMedia('(max-width: 999px)')
       let inset = 0

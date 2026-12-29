@@ -1,0 +1,84 @@
+import {icon} from './icons.mjs'
+import {designs,portraitFile} from './designs.mjs'
+
+// The page picker and both viewers consume the same routes as the site generator.
+export function reviewPage({mode,pages,asset,esc,base}) {
+  const sections = [
+    ['Firm',pages.filter(p=>!p.variant&&!p.path.startsWith('practices/')&&!p.path.startsWith('locations/'))],
+    ['Practice areas',pages.filter(p=>p.path.startsWith('practices/'))],
+    ['Locations',pages.filter(p=>p.path.startsWith('locations/'))]
+  ]
+  const options = sections.map(([name,items])=>`<optgroup label="${name}">${items.map(p=>
+    `<option value="${esc(p.path.slice(0,-1))}">${esc(p.label)}</option>`).join('')}</optgroup>`).join('')
+  const views = ['Desktop','Tablet','Mobile','Compare'].map(name=>
+    `<button type="button" data-view="${name.toLowerCase()}" aria-pressed="${mode===name.toLowerCase()}">${icon(name.toLowerCase())}<span>${name}</span></button>`).join('')
+  const choices=designs.map(d=>`<button type="button" data-design="${d.id}" data-path="${d.path}" aria-label="${d.id} — ${d.layout}, ${d.logo.toLowerCase()} logo" aria-pressed="false">
+    <b>${d.id}</b><span>${d.layout}<small>${d.logo} logo</small></span>
+    <img src="${asset(portraitFile(d))}" width="36" height="36" alt="">
+  </button>`).join('')
+  const title = mode==='mobile'?'Mobile preview':'Website preview'
+  return `<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} | Ladnik Law Group</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b1c39">
+  <meta name="description" content="Review Ladnik Law Group pages on a phone, tablet or desktop and compare homepage designs side by side.">
+  <link rel="icon" href="${asset('sl-logo.webp')}">
+  <link rel="stylesheet" href="${asset('preview-ui.css')}">
+  <script defer src="${asset('preview-qr.js')}"></script>
+  <script defer src="${asset('preview-ui.js')}"></script>
+</head>
+<body data-base="${esc(base.pathname)}">
+  <header>
+    <h1><img src="${asset('sl-logo.webp')}" width="36" height="36" alt=""> <span>Ladnik Law Group<small>Website preview</small></span></h1>
+    <nav aria-label="Device preview">${views}</nav>
+    <div class="actions">
+      <a id="open" href="../" title="Open site in a new tab" aria-label="Open site in a new tab" target="_blank" rel="noopener">${icon('upRight')}</a>
+      <button id="copy" type="button" aria-label="Copy link" title="Copy link">${icon('link')}<span>Copy link</span></button>
+    </div>
+  </header>
+  <aside aria-label="Preview settings">
+    <div class="settings">
+      <label><span>Page</span><span class="select"><select id="page" aria-label="Page"><option value="">Home</option>${options}</select>${icon('chevron')}</span></label>
+      <label><span id="size-label">Screen size</span><span class="select"><select id="size" aria-labelledby="size-label"></select>${icon('chevron')}</span></label>
+    </div>
+    <div class="designs">
+      <div class="section-label" id="design-label">Design</div>
+      <div id="versions" role="group" aria-labelledby="design-label">${choices}</div>
+    </div>
+    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" title="Typewriter effect on the homepage">
+      ${icon('typewriter')}<span>Typewriter</span><i aria-hidden="true"></i>
+    </button>
+    <button id="scan" type="button" aria-label="Show QR code for the current page" aria-haspopup="dialog">
+      <span id="small-code"></span><span>Open on phone<small>Scan this code to see the page on your phone.</small></span>${icon('qr')}
+    </button>
+  </aside>
+  <main aria-label="Interactive website preview">
+    <div id="stage">
+      ${[0,1].map(index=>`<section class="pane" ${index?'hidden':''}>
+        <div class="caption"></div>
+        <div class="canvas"><div class="bounds"><div class="device"></div></div></div>
+      </section>`).join('')}
+    </div>
+    <div class="tools" role="group" aria-label="Preview zoom">
+      <button id="out" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
+      <button id="fit" title="Fit to window" aria-label="Fit preview to window">${icon('expand')} <span>Fit</span></button>
+      <button id="in" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
+    </div>
+    <noscript>Enable JavaScript for the interactive preview or <a href="../">open the website</a>.</noscript>
+  </main>
+  <dialog aria-labelledby="scan-title">
+    <button id="close" aria-label="Close">${icon('close')}</button>
+    <h2 id="scan-title">Open on your phone</h2>
+    <div id="code"></div>
+    <p id="scan-info"></p>
+    <a id="direct" target="_blank" rel="noopener" href="../">Open this page ${icon('upRight')}</a>
+  </dialog>
+  <dialog aria-label="Copy preview link" id="manual"><form method="dialog"><label>Preview link<input readonly></label><button>Done</button></form></dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>`
+}

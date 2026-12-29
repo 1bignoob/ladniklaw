@@ -2,6 +2,7 @@
 import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {join,resolve,relative,dirname,sep} from 'node:path'
 import assert from 'node:assert/strict'
+import {designs} from './designs.mjs'
 const dir=resolve(process.argv[2]||'.')
 const live=process.argv.includes('--production')
 function pages(d){
@@ -13,14 +14,31 @@ function pages(d){
 }
 const paths=pages(dir), titles=new Set(), urls=new Set()
 const sitemap=readFileSync(join(dir,'sitemap.xml'),'utf8')
-const portraits={A:'city',B:'office',C:'studio',D:'skyline'}
-const homeVersion=readFileSync(join(dir,'index.html'),'utf8').match(/data-version-id="([A-D])"/)?.[1]
+const portraits=Object.fromEntries(designs.map(d=>[d.id,d.portrait]))
+const versions=designs.map(d=>d.id)
+const homeVersion=readFileSync(join(dir,'index.html'),'utf8').match(/data-version-id="([A-Z]+)"/)?.[1]
 assert(homeVersion && (live || homeVersion==='A'),'Missing or incorrect default homepage')
+const viewers=['mobile','preview']
+for (const name of viewers) assert.equal(existsSync(join(dir,name,'index.html')),!live,name)
 let count=0
 for (const file of paths){
   const html=readFileSync(file,'utf8')
   const route=relative(dir,dirname(file)).split(sep).join('/')
-  const alt=route.startsWith('home/')
+  const alt=route!==''&&designs.some(d=>d.path===route+'/')
+  if(viewers.includes(route)){
+    assert.match(html,/name="robots" content="noindex,nofollow"/)
+    assert(!sitemap.includes('/'+route+'/</loc>'))
+    assert.deepEqual([...html.matchAll(/data-design="([^"]+)"/g)].map(m=>m[1]),versions,file)
+    assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]),['desktop','tablet','mobile','compare'])
+    const options=[...html.matchAll(/<option value="([^"]*)"/g)].map(m=>m[1])
+    assert.equal(new Set(options).size,options.length)
+    for(const target of options)assert(existsSync(join(dir,target,'index.html')),target)
+    assert.equal(options.length,20)
+    for(const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      assert(existsSync(resolve(dirname(file),match[1].split('?')[0])),match[1])
+    }
+    continue
+  }
   const title=html.match(/<title>(.+?)<\/title>/)?.[1]
   assert(title && !title.includes('undefined'),file)
   if (!alt) {
@@ -36,15 +54,16 @@ for (const file of paths){
   assert.equal((html.match(/<button [^>]*data-typewriter="[^"]+"[^>]*aria-pressed="false"/g)||[]).length,live?0:1,file)
   assert.equal(html.includes('typing-pending'),!live && (alt || !route),file)
   if (alt||!route) assert(html.includes('<em>in your corner.</em>'),file)
-  const choices=[...html.matchAll(/data-choice="([A-D])"/g)].map(match=>match[1]).join('')
-  assert.equal(choices,live?'':'ABCD',file)
+  const choices=[...html.matchAll(/data-choice="([A-Z]+)"/g)].map(match=>match[1])
+  assert.deepEqual(choices,live?[]:versions,file)
+  assert.deepEqual([...html.matchAll(/data-device="([^"]+)"/g)].map(m=>m[1]),live?[]:['desktop','mobile'],file)
   assert.equal((html.match(/class="card-image"/g)||[]).length,(html.match(/class="choices cards"/g)||[]).length*2,file)
   const url=html.match(/rel="canonical" href="([^"]+)"/)[1]
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)[1])
   const firm=schema['@graph'].find(e=>e['@type']==='LegalService')
   assert(firm,file)
   if (!route||alt||route==='about') {
-    const id=route==='about'?homeVersion:html.match(/data-version-id="([A-D])"/)?.[1]
+    const id=route==='about'?homeVersion:html.match(/data-version-id="([A-Z]+)"/)?.[1]
     const expected='assets/stanislav-ladnik-'+portraits[id]+'.webp'
     const src=html.match(/<img class="portrait" src="([^"]+)"/)?.[1]
     assert(src?.endsWith('/'+expected)&&firm.image.endsWith('/'+expected),file)
@@ -70,7 +89,7 @@ for (const file of paths){
     for(const item of set.split(','))assert(existsSync(resolve(dirname(file),item.trim().split(' ')[0])),file)
   }
 }
-assert.equal(paths.length,live?20:23)
+assert.equal(paths.length,live?20:19+designs.length+viewers.length)
 assert.equal(urls.size,20)
 assert.equal(urls.size,(sitemap.match(/<loc>/g)||[]).length)
 console.log('Validated',paths.length,'pages,',urls.size,'canonical URLs and',count,'internal references.')

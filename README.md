@@ -6,6 +6,12 @@ The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the r
 
 ## Review
 
+[Start on mobile](https://1bignoob.github.io/ladniklaw/mobile/) · [Start on desktop](https://1bignoob.github.io/ladniklaw/preview/) · [Compare desktop and mobile](https://1bignoob.github.io/ladniklaw/preview/?view=compare&v=A) · [Compare A and D on two phones](https://1bignoob.github.io/ladniklaw/preview/?view=compare&v=A&vs=D)
+
+Use the monitor or phone icon in the A/B bar on any page to open the viewer. The device menu keeps the current page, design and typewriter setting when you switch screens. Follow links inside the preview or use **Page**. In **Compare**, choose **Desktop + mobile** or a second design under **Compare with**.
+
+**Copy link** shares the current page, designs, device sizes and typing setting. **Open on phone** shows a QR code for the selected page on a real phone. The viewer uses the live site at different screen sizes. An actual device also shows the effects of its browser controls and rendering engine.
+
 | Version | Main action | SL mark | Portrait |
 | --- | --- | --- | --- |
 | [A](https://1bignoob.github.io/ladniklaw/) | Split photo cards | Small, in navigation | [City street](https://1bignoob.github.io/ladniklaw/#stanislav-ladnik) |
@@ -30,9 +36,11 @@ node src/check.mjs
 
 When a review build is ready, commit the regenerated pages and assets on `main`, then fast-forward `gh-pages` to that tested commit. GitHub Pages automatically publishes pushes to `gh-pages`.
 
+Register each new homepage once in `src/designs.mjs` with a unique uppercase ID, folder path, layout, logo size and portrait. Run the same build and checks. The A/B bar, device previews and comparison options all use that list. Shared pages come from the page list in `src/build.mjs`. The viewer template is in `src/review.mjs`, with styles and behavior in `assets/preview-ui.css` and `assets/preview-ui.js`. QR codes are generated locally using the code credited in `assets/preview-qr-license.txt`.
+
 ## Firm launch
 
-The GitHub review copies carry a noindex directive. The three extra homepage variants point to the main homepage as canonical. The sitemap covers the 20 main URLs. The production build below selects one version, removes the switcher and alternate pages, and sets the production domain, sitemap and indexing directives. Substitute the chosen letter for A and use a fresh build directory.
+The GitHub review copies carry a noindex directive. The alternate homepage variants point to the main homepage as canonical. The sitemap covers the 20 main URLs. The production build below selects one version, removes the switcher, viewers and alternate pages, and sets the production domain, sitemap and indexing directives. Substitute the chosen letter for A and use a fresh build directory.
 
 ```sh
 node src/build.mjs ../ladnik-release https://ladniklaw.com/ --production --variant=A

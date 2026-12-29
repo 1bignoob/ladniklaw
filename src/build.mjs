@@ -1,9 +1,11 @@
 import {mkdirSync,writeFileSync,cpSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {join, resolve, dirname} from 'node:path'
+import {basename, join, resolve, dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {firm, groups, services, locations, faqs} from './content.mjs'
 import {icon} from './icons.mjs'
+import {designs, portraitFile} from './designs.mjs'
+import {reviewPage} from './review.mjs'
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const out = resolve(process.argv[2] || project)
@@ -11,16 +13,11 @@ const base = new URL(process.argv[3] || 'https://1bignoob.github.io/ladniklaw/')
 if (!base.pathname.endsWith('/') || base.protocol!=='https:') throw Error('Supply an HTTPS base URL ending in /')
 const publish = process.argv.includes('--production')
 if (publish && base.hostname.endsWith('github.io')) throw Error('Use the firm domain for the indexable site.')
-const homes = [
-  ['A','', 'Cards','Small logo'], ['B','home/cards-large/', 'Cards','Large logo'],
-  ['C','home/buttons-small/', 'Buttons','Small logo'], ['D','home/buttons-large/', 'Buttons','Large logo']
-]
-const portraits = {
-  A:'stanislav-ladnik-city.webp', B:'stanislav-ladnik-office.webp',
-  C:'stanislav-ladnik-studio.webp', D:'stanislav-ladnik-skyline.webp'
-}
+const byId = new Map(designs.map(d=>[d.id,d]))
+if (byId.size!==designs.length || new Set(designs.map(d=>d.path)).size!==designs.length) throw Error('Duplicate design ID or URL')
+const portraits = Object.fromEntries(designs.map(d=>[d.id,portraitFile(d)]))
 const selected = process.argv.find(a=>a.startsWith('--variant='))?.split('=')[1] || 'A'
-if (!homes.some(h=>h[0]===selected)) throw Error('Select A, B, C or D.')
+if (!byId.has(selected)) throw Error('Select a design from '+[...byId.keys()].join(', '))
 const defaultVersion = publish ? selected : 'A'
 const navPages = {about:'about/', contact:'contact/', faq:'faq/', practices:'practice-areas/', locations:'locations/'}
 const area = slug=>'practices/'+slug+'/'
@@ -39,12 +36,14 @@ function write(path,contents) {
   mkdirSync(dirname(dest),{recursive:true})
   writeFileSync(dest,contents)
 }
-if (out!==project) cpSync(join(project,'assets'),join(out,'assets'),{recursive:true})
+if (out!==project) cpSync(join(project,'assets'),join(out,'assets'),{
+  recursive:true,filter:path=>!publish || !basename(path).startsWith('preview-')
+})
 
 let route='', root='./'
 const link=path=>root+path
 // Keep the CSS and script in sync with newly published HTML on a cached Pages site.
-const revisions = new Map(['site.css','site.js'].map(name=>[
+const revisions = new Map(['site.css','site.js','preview-ui.css','preview-ui.js','preview-qr.js'].map(name=>[
   name, createHash('sha256').update(readFileSync(join(project,'assets',name))).digest('hex').slice(0,10)
 ]))
 const asset=name=>link('assets/'+name)+(revisions.has(name)?'?v='+revisions.get(name):'')
@@ -83,18 +82,23 @@ function header(large){
 }
 function switcher(variant){
   if(publish)return ''
-  const current=homes.find(([id])=>id===variant)||homes[0]
+  const current=byId.get(variant)||designs[0]
+  const page=variant?'':'&amp;page='+encodeURIComponent(route.slice(0,-1))
   const profilePhoto=id=>route===navPages.about ? ` data-portrait="${asset(portraits[id])}"` : ''
   return `<nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
     <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="false">
       ${icon('typewriter')}<span aria-hidden="true">Typewriter</span>
     </button>
-    ${list(homes,([id,path,style,size])=>`<a data-choice="${id}"${profilePhoto(id)} href="${link(path)}" aria-label="${id} — ${style}, ${size.toLowerCase()}"${id===current[0]?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${style} · ${size}</span></a>`)}
+    ${list(designs,({id,path,layout,logo})=>`<a data-choice="${id}"${profilePhoto(id)} href="${link(path)}" aria-label="${id} — ${layout}, ${logo.toLowerCase()} logo"${id===current.id?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${layout} · ${logo} logo</span></a>`)}
+    <div class="devices" role="group" aria-label="Device preview">
+      <a data-device="desktop" href="${link('preview/')}?v=${current.id}${page}" aria-label="Desktop preview">${icon('desktop')}<span>Desktop preview</span></a>
+      <a data-device="mobile" href="${link('mobile/')}?v=${current.id}${page}" aria-label="Mobile preview">${icon('mobile')}<span>Mobile preview</span></a>
+    </div>
   </nav>
   <script>
     // Start at the real page header before first paint. The strip stays reachable by scrolling up.
-    {
+    if (!document.documentElement.classList.contains('framed')) {
       const strip = document.getElementById('ab')
       const compact = matchMedia('(max-width: 999px)')
       let inset = 0
@@ -112,11 +116,30 @@ function switcher(variant){
     }
   </script>`
 }
-// Prevent a flash of the complete headline on replay. A failed script still leaves readable text.
+// Each comparison frame has its own design. A direct link can also carry a page's review settings.
 const typewriterKey = 'ladnik-typewriter:' + base.pathname
+const prepareReview = `<script>
+    {
+      const frame = window.frameElement?.dataset
+      const params = new URLSearchParams(location.search)
+      const root = document.documentElement
+      if (frame?.previewDesign) root.classList.add('framed')
+      const id = frame?.previewDesign || params.get('v')
+      if (id) root.dataset.design = id
+      const typing = frame?.typing || params.get('typing')
+      try {
+        if (!frame?.previewDesign && ['on','off'].includes(typing)) {
+          if (typing === 'on') localStorage.setItem(${JSON.stringify(typewriterKey)},'on')
+          else localStorage.removeItem(${JSON.stringify(typewriterKey)})
+        }
+      } catch {}
+    }
+  </script>
+  `
+// Prevent a flash of the complete headline on replay. A failed script still leaves readable text.
 const prepareTypewriter = `<script>
     try {
-      if (localStorage.getItem(${JSON.stringify(typewriterKey)}) === 'on') {
+      if ((window.frameElement?.dataset.typing || localStorage.getItem(${JSON.stringify(typewriterKey)})) === 'on') {
         document.documentElement.classList.add('typing-pending')
         document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('typing-pending'))
       }
@@ -157,7 +180,8 @@ const visit=()=>`<section class="contact-band"><div class="wrap">
   <div><a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a>${cta('Contact us')}</div>
 </div></section>`
 function homepage(id){
-  const big=id==='B'||id==='D', buttons=id==='C'||id==='D'
+  const design=byId.get(id)
+  const big=design.logo==='Large', buttons=design.layout==='Buttons'
   return `<section class="hero ${big?'hero-seal':''} ${buttons?'hero-buttons':''}">
     <div class="backdrop">${scene('brooklyn-bridge','cityscape',true)}</div>
     <div class="wrap hero-content">
@@ -244,7 +268,7 @@ function locationPage(l) {
 // Resolve the About portrait as the browser parses it, before the deferred script loads.
 const prepareProfile = `<script>
     try {
-      const id = sessionStorage.getItem('ladnik-review:' + document.body.dataset.base)
+      const id = document.documentElement.dataset.design || sessionStorage.getItem('ladnik-review:' + document.body.dataset.base)
       const link = Array.from(document.querySelectorAll('[data-portrait]')).find(a => a.dataset.choice === id)
       const photo = document.currentScript.previousElementSibling
       if (link && photo.getAttribute('src') !== link.dataset.portrait) photo.src = link.dataset.portrait
@@ -283,7 +307,7 @@ function contact(){
 const homeTitle='Brooklyn Immigration & Personal Injury Lawyers'
 const homeDesc='Ladnik Law Group helps New Yorkers with immigration and personal injury cases. Call our Brooklyn office at (718) 362-3111 for a free consultation.'
 const pages=[
-  ...homes.filter(h=>!publish||h[0]===selected).map(([id,path])=>({path:publish?'':path,variant:id,title:homeTitle,label:'Home',description:homeDesc,body:()=>homepage(id)})),
+  ...designs.filter(d=>!publish||d.id===selected).map(({id,path})=>({path:publish?'':path,variant:id,title:homeTitle,label:'Home',description:homeDesc,body:()=>homepage(id)})),
   {path:navPages.practices,label:'Practice Areas',title:'Practice Areas in Brooklyn, NY',intro:'Find help with an immigration matter or an injury claim. Choose a service to see how the office can help and what to bring to a consultation.',
     body:()=>`<div class="wrap section-space">${choices()}<div class="practice-catalog">${list(groupList,([key,g])=>`<section><h2>${g.name}</h2>${serviceRows(key)}</section>`)}</div></div>${visit()}`},
   ...groupList.map(([key,g])=>({...g,label:g.name,heading:g.name,path:area(key),parents:[['Practice Areas',navPages.practices]],body:()=>groupPage(key,g),practice:true})),
@@ -339,17 +363,24 @@ for (const p of pages){
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="${asset('newsreader.woff2')}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
-  ${p.variant && !publish ? prepareTypewriter : ''}<link rel="stylesheet" href="${asset('site.css')}">
+  ${!publish ? prepareReview : ''}${p.variant && !publish ? prepareTypewriter : ''}<link rel="stylesheet" href="${asset('site.css')}">
   <script type="application/ld+json">${schema(p,canonical,title,desc)}</script>
   <script defer src="${asset('site.js')}"></script>
 </head>
 <body data-version-id="${p.variant||''}" data-base="${base.pathname}">
   <a class="skip" href="#main">Skip to content</a>
   ${switcher(p.variant)}
-  ${header(['B','D'].includes(p.variant))}
+  ${header(byId.get(p.variant)?.logo==='Large')}
   <main id="main">${p.variant?'':mast(p)}${p.body()}</main>
   ${footer()}
 </body></html>`)
+}
+if (!publish) {
+  root='../'
+  for(const mode of ['mobile','desktop']) {
+    const path=mode==='mobile'?'mobile/':'preview/'
+    write(path+'index.html',reviewPage({mode,pages,asset,esc,base}))
+  }
 }
 write('.nojekyll','')
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>

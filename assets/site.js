@@ -2,6 +2,7 @@
 const nav = document.querySelector('#primary')
 const toggle = document.querySelector('.menu-toggle')
 const chooser = document.querySelector('#ab')
+const framed = document.documentElement.classList.contains('framed')
 const panels = Array.from(document.querySelectorAll('.nav-drop'))
 const mobile = matchMedia('(max-width: 1079px)')
 const closePanels = except => panels.forEach(panel => {
@@ -45,12 +46,20 @@ function setVersion() {
   const options = [...chooser.querySelectorAll('[data-choice]')]
   const body = document.body.dataset
   const key = 'ladnik-review:'+body.base
-  let id = body.versionId
+  let id = body.versionId || document.documentElement.dataset.design
   try {
-    if (id) sessionStorage.setItem(key, id)
-    else id=sessionStorage.getItem(key)
+    if (!id) id=sessionStorage.getItem(key)
   } catch { /* Storage can be disabled by the browser. */ }
   const active=options.find(a=>a.dataset.choice===id)||options[0]
+  if (!framed) {
+    try { sessionStorage.setItem(key,active.dataset.choice) } catch {}
+    chooser.querySelectorAll('[data-device]').forEach(link=>{
+      const url=new URL(link.href)
+      url.searchParams.set('v',active.dataset.choice)
+      if (location.hash==='#stanislav-ladnik') url.hash=location.hash
+      link.href=url.href
+    })
+  }
   options.forEach(a=>{
     if (a===active) a.setAttribute('aria-current',body.versionId?'page':'true')
     else a.removeAttribute('aria-current')
@@ -69,7 +78,7 @@ if (location.protocol==='file:') {
 setVersion()
 window.addEventListener('pageshow', () => { closePanels(); showNav(false); setVersion() })
 
-// An opt-in preview shared by the four homepages. The original HTML stays readable without JS.
+// An opt-in preview shared by all homepages. The original HTML stays readable without JS.
 function setupTypewriter(button) {
   const key = button.dataset.typewriter
   const line = document.querySelector('.hero h1 em')
@@ -127,18 +136,24 @@ function setupTypewriter(button) {
   button.addEventListener('click', () => {
     const on = !enabled()
     render(on)
+    if (location.search && !framed) {
+      const url = new URL(location.href)
+      url.searchParams.delete('typing')
+      history.replaceState(null, '', url)
+    }
     try {
       if (on) localStorage.setItem(key, 'on')
       else localStorage.removeItem(key)
     } catch { /* Still preview on this page when storage is blocked. */ }
   })
   reduced.addEventListener('change', () => { if (enabled()) render(true) })
-  window.addEventListener('storage', event => {
+  if (framed) window.addEventListener('preview-typing',restore)
+  else window.addEventListener('storage', event => {
     if (event.key === key || event.key === null) render(event.newValue === 'on')
   })
   function restore() {
     try {
-      const saved = localStorage.getItem(key) === 'on'
+      const saved = (framed ? window.frameElement.dataset.typing : localStorage.getItem(key)) === 'on'
       if (saved !== enabled()) render(saved)
     } catch {}
   }
