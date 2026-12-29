@@ -1,17 +1,17 @@
 # Ladnik Law website
 
-[Compare the four homepages](https://1bignoob.github.io/ladniklaw3/preview/)
+[Compare the four homepages](https://1bignoob.github.io/ladniklaw/)
 
-The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the root of a domain. The checked-in pages are the review build for `/ladniklaw/`. The public copy is built with the base URL of the separate `/ladniklaw3/preview/` directory. The original ladniklaw3 homepage is unchanged.
+The site uses static HTML, CSS and JavaScript. It runs from a subfolder or the root of a domain. The checked-in pages are the review build for `/ladniklaw/`. GitHub Pages publishes the repository root of the `gh-pages` branch. The source and built pages live together on `main`.
 
 ## Review
 
 | Version | Main action | SL mark |
 | --- | --- | --- |
-| [A](https://1bignoob.github.io/ladniklaw3/preview/) | Linked photo cards | Small, in navigation |
-| [B](https://1bignoob.github.io/ladniklaw3/preview/home/cards-large/) | Linked photo cards | Large, beside the headline |
-| [C](https://1bignoob.github.io/ladniklaw3/preview/home/buttons-small/) | Gold and blue buttons | Small, in navigation |
-| [D](https://1bignoob.github.io/ladniklaw3/preview/home/buttons-large/) | Gold and blue buttons | Large, beside the headline |
+| [A](https://1bignoob.github.io/ladniklaw/) | Linked photo cards | Small, in navigation |
+| [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Linked photo cards | Large, beside the headline |
+| [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Gold and blue buttons | Small, in navigation |
+| [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | Gold and blue buttons | Large, beside the headline |
 
 Use the A/B tab at the right edge. It remembers the chosen homepage for the current browser tab when you follow a service link. There is no analytics service, traffic allocation or collection of visitor information in the review tool.
 
@@ -24,12 +24,7 @@ node src/build.mjs
 node src/check.mjs
 ```
 
-For a separate public comparison, build into a clean directory outside the project and copy the resulting site to the matching preview path. Leave the existing public homepage intact.
-
-```sh
-node src/build.mjs ../ladnik-preview https://1bignoob.github.io/ladniklaw3/preview/
-node src/check.mjs ../ladnik-preview
-```
+When a review build is ready, commit the regenerated pages and assets on `main`, then fast-forward `gh-pages` to that tested commit. GitHub Pages automatically publishes pushes to `gh-pages`.
 
 ## Firm launch
 
