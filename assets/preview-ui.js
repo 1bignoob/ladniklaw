@@ -95,6 +95,26 @@ function connect(frame) {
     })
   }
 }
+
+// A link can be visible while a large photo is still downloading. Attach as soon as
+// the frame has parsed its links. The load event also covers background tabs.
+function connectWhenReady(frame) {
+  let check
+  function attach() {
+    cancelAnimationFrame(check)
+    frame.removeEventListener('load',attach)
+    if(frame.isConnected) connect(frame)
+  }
+  function inspect() {
+    if (!frame.isConnected) return
+    const doc=frame.contentDocument
+    if (doc && doc.URL!=='about:blank' && doc.readyState!=='loading') attach()
+    else check=requestAnimationFrame(inspect)
+  }
+  frame.addEventListener('load',attach)
+  check=requestAnimationFrame(inspect)
+}
+
 function goTo(value) {
   const change = page.value!==value || anchor
   page.value=value
@@ -119,9 +139,9 @@ function showScreen(pane,kind,id) {
     frame=document.createElement('iframe')
     frame.dataset.previewDesign=id
     frame.dataset.typing=typing?'on':'off'
-    frame.addEventListener('load',()=>connect(frame))
     frame.src=src
     shell.replaceChildren(frame)
+    connectWhenReady(frame)
   } else if (frame.dataset.typing!==(typing?'on':'off')) {
     frame.dataset.typing=typing?'on':'off'
     frame.contentWindow.dispatchEvent(new Event('preview-typing'))
