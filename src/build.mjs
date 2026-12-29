@@ -224,9 +224,18 @@ function locationPage(l) {
     <div>${sidebar('Brooklyn office',address)}<div class="related">${external(['Directions to our office',firm.directions])}${more(navPages.locations,'Other locations')}</div></div>
   </div>`
 }
+// Resolve the About portrait as the browser parses it, before the deferred script loads.
+const prepareProfile = `<script>
+    try {
+      const id = sessionStorage.getItem('ladnik-review:' + document.body.dataset.base)
+      const link = Array.from(document.querySelectorAll('[data-portrait]')).find(a => a.dataset.choice === id)
+      const photo = document.currentScript.previousElementSibling
+      if (link && photo.getAttribute('src') !== link.dataset.portrait) photo.src = link.dataset.portrait
+    } catch {}
+  </script>`
 function about(){
   return `<section class="wrap section-space feature profile">
-    <div class="portrait-wrap">${portrait()}</div><div>
+    <div class="portrait-wrap">${portrait()}${publish?'':prepareProfile}</div><div>
       ${kicker('Founder & managing attorney')}
       <h2>Stanislav Ladnik</h2>
       <p>Stanislav Ladnik opened his Brooklyn law practice in 2015. He works directly with individuals and families on personal injury and immigration cases across New York City.</p>

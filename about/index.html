@@ -51,7 +51,14 @@
     <div class="wrap"><nav class="trail" aria-label="Breadcrumb"><a class="" data-home href="../">Home</a><span aria-current="page">About</span></nav>
     <h1>About the firm</h1><p>The Law Office of Stanislav Ladnik, P.C. represents New Yorkers in personal injury and immigration matters from its home in Sheepshead Bay, Brooklyn.</p></div>
   </div><section class="wrap section-space feature profile">
-    <div class="portrait-wrap"><img class="portrait" src="../assets/stanislav-ladnik-city.webp" width="1024" height="1536" loading="lazy" alt="Stanislav Ladnik, founder and managing attorney"></div><div>
+    <div class="portrait-wrap"><img class="portrait" src="../assets/stanislav-ladnik-city.webp" width="1024" height="1536" loading="lazy" alt="Stanislav Ladnik, founder and managing attorney"><script>
+    try {
+      const id = sessionStorage.getItem('ladnik-review:' + document.body.dataset.base)
+      const link = Array.from(document.querySelectorAll('[data-portrait]')).find(a => a.dataset.choice === id)
+      const photo = document.currentScript.previousElementSibling
+      if (link && photo.getAttribute('src') !== link.dataset.portrait) photo.src = link.dataset.portrait
+    } catch {}
+  </script></div><div>
       <p class="kicker">Founder &amp; managing attorney</p>
       <h2>Stanislav Ladnik</h2>
       <p>Stanislav Ladnik opened his Brooklyn law practice in 2015. He works directly with individuals and families on personal injury and immigration cases across New York City.</p>
