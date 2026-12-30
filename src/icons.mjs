@@ -1,5 +1,6 @@
 // Shared inline artwork. All pictograms are decorative alongside real text labels.
 const paths = {
+  calendar:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 2v4m10-4v4M3 9h18M7 13h3m4 0h3m-10 4h3"/>',
   arrow:'<path d="M2.5 12h18m-6-6 6 6-6 6"/>',
   upRight:'<path d="M5 19 19 5M6 5h13v13"/>',
   chevron:'<path d="m6 9 6 6 6-6"/>',

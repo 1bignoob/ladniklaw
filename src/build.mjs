@@ -1,4 +1,4 @@
-import {pathways,federal} from './immigration.mjs'
+import {formerRoutes,federal} from './immigration.mjs'
 import {articles} from './articles.mjs'
 import {mkdirSync,writeFileSync,cpSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -58,29 +58,29 @@ const cta=(label='Free Consultation')=>`<a class="gold-button" href="${link(navP
 const logo=cls=>`<img class="${cls}" width="388" height="387" src="${asset('sl-logo.webp')}" alt="">`
 const brand=()=>homeLink(`${logo('seal')}<span class="wordmark"><small>Law Office of</small>Stanislav Ladnik <i>PC</i></span><span class="wordmark group-mark">Stanislav Ladnik <i>Law Group</i></span>`,'brand')
 function scene(name,cls='scene',priority=false) {
-  const bridge=name==='brooklyn-bridge'
-  const sizes=bridge?'100vw':'(max-width: 720px) 100vw, 70vw'
-  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${bridge?1120:740}w, ${asset(name+'.webp')} ${bridge?1921:1320}w" sizes="${sizes}" alt="" width="${bridge?1921:1320}" height="${bridge?819:660}" ${priority?'fetchpriority="high"':'loading="lazy"'}>`
+  const [width,height,small]=({
+    'brooklyn-bridge':[1921,819,1120],midtown:[1902,827,990],heights:[1774,887,990],harbor:[1672,941,990]
+  })[name]||[1320,660,740]
+  const sizes=cls==='cityscape'?'100vw':'(max-width: 720px) 100vw, 70vw'
+  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${small}w, ${asset(name+'.webp')} ${width}w" sizes="${sizes}" alt="" width="${width}" height="${height}" ${priority?'fetchpriority="high"':'loading="lazy"'}>`
 }
 const kicker=t=>`<p class="kicker">${esc(t)}</p>`
-const menuColumns={...pathways,injury:'Personal Injury'}
-const menuRoutes={visas:'immigration',defense:'removal-defense',federal:'federal',injury:'injury'}
-const sectionItems=key=>services.filter(s=>(s.section||s.group)===key)
-const serviceBySlug=slug=>services.find(s=>s.slug===slug)
-function menuGroup(key,merged) {
-  const links=sectionItems(key).filter(s=>s.slug!==menuRoutes[key]).map(s=>navLink(area(s.slug),s.name))
-  if(key==='defense')links.push(navLink(area('habeas-corpus'),'Federal habeas petitions'))
-  const name=key==='visas'&&merged ? merged : menuColumns[key]
-  return `<div class="subgroup" data-group="${key}" data-heading="${esc(menuColumns[key])}">
-    ${navLink(area(menuRoutes[key]),name,'group-link')}
-    ${links.join('')}
+const serviceBySlug=slug=>groups[slug]||services.find(s=>s.slug===slug)
+function directoryLinks(key) {
+  if(key==='federal')return federal.sections.map(section=>[section.title,area(key)+'#'+section.slug])
+  return items(key).map(service=>[service.name,area(service.slug),service.short])
+}
+function menuGroup(key) {
+  return `<div class="subgroup" data-group="${key}">
+    ${navLink(area(key),groups[key].name,'group-link')}
+    ${list(directoryLinks(key),([name,path])=>navLink(path,name))}
   </div>`
 }
-function menu(label,keys,merged) {
+function menu(label,keys) {
   const columns=keys.split(' ')
   return `<details class="nav-drop practices"><summary><span>${label}</span>${icon('chevron')}</summary>
-    <div class="drop-panel"><div class="drop-columns" data-count="${columns.length}">${list(columns,k=>menuGroup(k,merged))}</div>
-    ${more(navPages.practices,'All practice areas')}</div></details>`
+    <div class="drop-panel"><div class="drop-columns" data-count="${columns.length}">${list(columns,menuGroup)}</div>
+    <a class="text-link" href="${link(navPages.practices)}"${label==='Practice Areas'?'':' hidden'}>All practice areas ${icon('arrow')}</a></div></details>`
 }
 function header(d,shared){
   const options=shared&&!publish?` data-menus="${esc(JSON.stringify(Object.fromEntries(designs.map(choice=>[choice.id,choice.menus]))))}"`:''
@@ -89,8 +89,9 @@ function header(d,shared){
       ${brand()}
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary" aria-label="Open navigation">${icon('menu')}${icon('close')}</button>
       <nav id="primary" aria-label="Main"${options}>
-        ${list(d.menus,([label,keys,merged])=>menu(label,keys,merged))}
+        ${list(d.menus,([label,keys])=>menu(label,keys))}
         ${navLink(navPages.about,'About')}
+        ${navLink(navPages.locations,'Locations','nav-locations')}
         ${navLink('blog/','Blog','nav-blog')}
         ${navLink(navPages.contact,'Contact','nav-contact')}
       </nav>
@@ -102,13 +103,12 @@ function switcher(variant){
   if(publish)return ''
   const current=byId.get(variant)||designs[0]
   const page=variant?'':'&amp;page='+encodeURIComponent(route.slice(0,-1))
-  const profilePhoto=id=>route===navPages.about ? ` data-portrait="${asset(portraits[id])}"` : ''
   return `<nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
     <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="false">
       ${icon('typewriter')}<span aria-hidden="true">Typewriter</span>
     </button>
-    ${list(designs,({id,path,label,caption})=>`<a data-choice="${id}"${profilePhoto(id)} href="${link(path)}" aria-label="${id} — ${label}, ${caption}"${id===current.id?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${label} · ${caption}</span></a>`)}
+    ${list(designs,({id,path,label,caption})=>`<a data-choice="${id}" href="${link(path)}" aria-label="${id} — ${label}, ${caption}"${id===current.id?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${label} · ${caption}</span></a>`)}
     <div class="devices" role="group" aria-label="Device preview">
       <a data-device="desktop" href="${link('preview/')}?v=${current.id}${page}" aria-label="Desktop preview">${icon('desktop')}<span>Desktop preview</span></a>
       <a data-device="mobile" href="${link('mobile/')}?v=${current.id}${page}" aria-label="Mobile preview">${icon('mobile')}<span>Mobile preview</span></a>
@@ -197,35 +197,33 @@ const visit=()=>`<section class="contact-band"><div class="wrap">
   <div>${kicker('Free consultation')}<h2>Let’s talk about your case.</h2></div>
   <div><a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a>${cta('Contact us')}</div>
 </div></section>`
-const phrases=['Clear guidance. Fierce representation.','Focused on your rights. Driven by results.','Counsel you can count on.','Your advocate. Your voice. Your defense.']
+const phrases=['Clear guidance.','Fierce representation.','Focused on your rights.','Driven by results.','Counsel you can count on.','Your advocate.','Your voice.','Your defense.']
 function homepage(id){
   const design=byId.get(id)
-  const face=design.logo==='face', seal=design.logo==='hero', signature=design.logo==='signature'
-  const heroSource=design.heroPortrait?portraitFile({portrait:design.heroPortrait}):portraits[id]
-  const pic=face||signature?`<img class="hero-portrait" src="${asset(heroSource)}" alt="Stanislav Ladnik" width="1024" height="1536" fetchpriority="high">`:''
-  return `<section class="hero hero-buttons ${face||seal?'hero-seal':''} ${signature?'signature':''}">
-    <div class="backdrop">${scene(signature?'courthouse':'brooklyn-bridge','cityscape',true)}</div>
+  const face=design.logo==='face', seal=design.logo==='hero', liberty=design.logo==='liberty'
+  const pic=face?`<img class="hero-portrait" src="${asset(portraits[id])}" alt="Stanislav Ladnik" width="1024" height="1536" fetchpriority="high">`:''
+  return `<section class="hero hero-buttons ${face||seal?'hero-seal':''} ${liberty?'liberty':''}">
+    <div class="backdrop">${scene(design.scene,'cityscape',true)}</div>
     <div class="wrap hero-content">
       <div class="hero-lockup">
-        ${seal?logo('large-seal'):face?pic:''}
-        <div>${kicker(signature?'Brooklyn, NY  /  Immigration attorney':'Serving New York City since 2015')}
+        ${seal?logo('large-seal'):pic}
+        <div>${kicker(liberty?'Immigration & Personal Injury':'Serving New York City since 2015')}
           <h1><span class="hero-name">Stanislav Ladnik</span> <em data-phrases="${esc(JSON.stringify(phrases))}">${phrases[0]}</em></h1>
-          ${signature?'<p class="signature-copy">Help with visas, green cards and the court decisions that affect your family.</p>':''}
+          ${liberty?'<p class="liberty-intro">From bringing your family together to preparing for immigration court, speak directly with our Brooklyn office.</p>':''}
         </div>
       </div>
       ${choices()}
-      ${signature?`<div class="signature-links">${more(area('removal-defense'),'Removal defense')}${more(area('federal'),'Federal litigation')}</div><div class="signature-photo">${pic}</div>`:''}
     </div>
   </section>
   ${highlights()}
-  ${signature?`<section class="wrap signature-help section-space" id="stanislav-ladnik"><div>${kicker('Immigration in New York')}<h2>Where do you need help?</h2></div>${rows([['Bring my family together',area('family-visas')],['Get ready for immigration court',area('immigration-court')],['Find help for someone in custody',area('ice-release')],['Review a delay or denial',area('federal')]])}</section>`:`<section class="wrap feature section-space" id="stanislav-ladnik">
-     <div class="portrait-wrap">${portrait(id)}</div>
-     <div>${kicker('Founder & managing attorney')}<h2>Stanislav Ladnik</h2>
+  ${face?`<section class="wrap section-space split" id="stanislav-ladnik"><div>${kicker('Your attorney')}<h2>Stanislav Ladnik</h2></div>`:`<section class="wrap feature section-space" id="stanislav-ladnik">
+     <div class="portrait-wrap">${portrait(id)}</div>`}
+     <div>${face?'':kicker('Founder & managing attorney')+'<h2>Stanislav Ladnik</h2>'}
        <p class="lead">Talk through your case in the language you know best.</p>
        <p>Stanislav Ladnik founded his Brooklyn practice in 2015. He speaks eight languages in addition to English and is a certified New York State court interpreter in Russian and Ukrainian.</p>
        ${more(navPages.about,'Meet your attorney')}
      </div>
-  </section>`}
+  </section>
   <section class="faq-section"><div class="wrap section-space split">
     <div>${kicker('Getting started')}<h2>Common questions</h2>${more(navPages.faq,'View all FAQs')}</div>
     ${faqList(faqs.slice(0,4))}
@@ -254,9 +252,9 @@ const overviewQuestions=[
   ['What if a family member is in detention?','When you call, share the facility name, the person’s full name and A-number if known. Mention any imminent removal or medical concern first.'],
   ['Can I consult the office in another language?',faqs[2][1]]
 ]
-const sectionsFor=key=>Object.keys(menuRoutes).filter(s=>sectionItems(s)[0].group===key)
-const catalog=key=>list(sectionsFor(key),section=>`<section class="catalog-section"><h2>${esc(menuColumns[section])}</h2>${rows(sectionItems(section).map(s=>[s.name,area(s.slug),s.short]))}</section>`)
+const catalog=key=>`<section class="catalog-section"><h2>${navLink(area(key),groups[key].name)}</h2>${rows(directoryLinks(key))}</section>`
 function groupPage(key,g){
+  if(key==='federal')return servicePage({...g,slug:key})
   return `<div class="wrap section-space columns directory"><div>
     ${catalog(key)}
     ${key==='immigration'?`<h3>Federal court</h3>${rows([[federal.name,area('federal'),'Agency delays, federal review and detention challenges.']])}`:''}
@@ -267,17 +265,24 @@ function groupPage(key,g){
 const resourceList=refs=>`<div class="resources">${list(refs,external)}</div>`
 const consultation=()=>`<div class="consult-line">${cta('Schedule a consultation')}<a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a></div>`
 const related=slugs=>`<nav class="related" aria-label="Related services"><h2>Related services</h2>${list(slugs,s=>more(area(s),serviceBySlug(s).name))}</nav>`
+const sectionId=section=>section.slug||section.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
 function servicePage(s){
   if(s.group==='injury')return injuryPage(s)
   const reading=articles.filter(a=>a.service===s.slug)
-  return `<div class="wrap section-space columns brief">
+  return `<div class="wrap section-space columns brief service-guide">
     <article>
-      <h2>${esc(s.heading)}</h2><p>${esc(s.body)}</p>
-      <h3>${esc(s.helpTitle)}</h3><p>${esc(s.help)}</p>${consultation()}
+      <nav class="topic-index" aria-label="On this page"><strong>On this page</strong>
+        ${list(s.sections,section=>`<a href="#${sectionId(section)}">${esc(section.title)}</a>`)}
+      </nav>
+      ${list(s.sections,section=>`<section id="${sectionId(section)}" class="topic-detail">
+        <h2>${esc(section.title)}</h2>
+        ${list(section.paragraphs,p=>`<p>${esc(p)}</p>`)}
+        ${resourceList(section.refs)}
+      </section>`)}
+      <section class="case-help"><h2>${esc(s.helpTitle)}</h2><p>${esc(s.help)}</p>${consultation()}</section>
       <div class="topic-question">${faqList([[s.question,s.answer]])}</div>
-      ${resourceList(s.refs)}
     </article>
-    <div><aside class="bring"><h2>What to bring</h2>
+    <div class="topic-aside"><aside class="bring"><h2>What to bring</h2>
       <ul class="checks">${list(s.bring,item=>`<li>${icon('check')}${esc(item)}</li>`)}</ul>
     </aside>${related(s.related)}
     ${list(reading,a=>more('blog/'+a.slug+'/',a.title))}
@@ -288,7 +293,7 @@ const dateOf=a=>new Date(a.date+'T12:00:00Z').toLocaleDateString('en-US',{month:
 const dateStamp=a=>`<time datetime="${a.date}">${dateOf(a)}</time>${publish?'':' <small>Sample date</small>'}`
 function blogPage(){
   return `<div class="wrap section-space blog-list">${list(articles,a=>`<a class="post" href="${link('blog/'+a.slug+'/')}">
-    <div class="post-art">${scene(a.image,'post-photo')}</div>
+    <div class="post-art" aria-hidden="true">${icon(a.symbol)}</div>
     <div><div class="post-meta">${esc(a.category)} &nbsp; / &nbsp; ${dateStamp(a)}</div>
     <h2>${esc(a.title)}</h2><p>${esc(a.intro)}</p><span class="text-link">Read article ${icon('arrow')}</span></div>
   </a>`)}</div>`
@@ -332,18 +337,9 @@ function locationPage(l) {
     <div>${sidebar('Brooklyn office',address)}<div class="related">${external(['Directions to our office',firm.directions])}${more(navPages.locations,'Other locations')}</div></div>
   </div>`
 }
-// Resolve the About portrait as the browser parses it, before the deferred script loads.
-const prepareProfile = `<script>
-    try {
-      const id = document.documentElement.dataset.design || sessionStorage.getItem('ladnik-review:' + document.body.dataset.base)
-      const link = Array.from(document.querySelectorAll('[data-portrait]')).find(a => a.dataset.choice === id)
-      const photo = document.currentScript.previousElementSibling
-      if (link && photo.getAttribute('src') !== link.dataset.portrait) photo.src = link.dataset.portrait
-    } catch {}
-  </script>`
 function about(){
   return `<section class="wrap section-space feature profile">
-    <div class="portrait-wrap">${portrait()}${publish?'':prepareProfile}</div><div>
+    <div class="portrait-wrap"><img class="portrait" src="${asset('stanislav-ladnik.webp')}" alt="Stanislav Ladnik" loading="lazy"></div><div>
       ${kicker('Founder & managing attorney')}
       <h2>Stanislav Ladnik</h2>
       <p>Stanislav Ladnik opened his Brooklyn law practice in 2015. He works directly with individuals and families on personal injury and immigration cases across New York City.</p>
@@ -385,7 +381,7 @@ const pages=[
   {path:navPages.contact,label:'Contact',heading:'Schedule a free consultation',title:'Contact Our Brooklyn Law Office',intro:'Call (718) 362-3111 to arrange a time to speak with our team. If a hearing or response deadline is coming up, mention the date when you call.',body:contact},
   {path:navPages.faq,label:'FAQs',heading:'Frequently asked questions',title:'Consultations, Languages & Legal Fees',intro:'Find out how to start a conversation with the office, what records can help and how personal injury fees work.',
    body:()=>`<div class="wrap columns section-space">${faqList(faqs)}${sidebar()}</div>`},
-  {path:navPages.locations,label:'Locations',heading:'Serving New York City',title:'Brooklyn Office & NYC Service Areas',intro:'We serve all five boroughs from one office in Sheepshead Bay, Brooklyn. Find directions to the office and local resources for your case.',image:'brooklyn-bridge',
+  {path:navPages.locations,label:'Locations',heading:'Serving New York City',title:'Brooklyn Office & NYC Service Areas',intro:'We serve all five boroughs from one office in Sheepshead Bay, Brooklyn. Find directions to the office and local resources for your case.',
    body:()=>`<div class="wrap columns section-space"><section><h2>Office &amp; service areas</h2>${rows(locations.map(l=>[l.name,city(l.slug),l.slug==='brooklyn'?address:l.label]))}</section>${sidebar()}</div>`},
   ...locations.map(l=>({...l,path:city(l.slug),label:l.name,heading:l.label,title:l.slug==='brooklyn'?'Sheepshead Bay Law Office in Brooklyn, NY':l.name+' Immigration & Personal Injury Lawyers',parents:[['Locations',navPages.locations]],body:()=>locationPage(l)}))
 ]
@@ -393,7 +389,7 @@ function schema(page,canonical,title,description) {
   const firmID=full('#office'), pageID=canonical+'#page'
   const graph=[
     {'@type':'LegalService','@id':firmID,name:firm.name,url:full(''),logo:full('assets/sl-logo.webp'),
-     image:full('assets/'+portraits[page.variant||defaultVersion]),telephone:firm.tel,email:firm.email,
+     image:full('assets/'+(page.variant?portraits[page.variant]:'stanislav-ladnik.webp')),telephone:firm.tel,email:firm.email,
      address:{'@type':'PostalAddress',streetAddress:firm.street,addressLocality:firm.city,addressRegion:firm.state,postalCode:firm.zip,addressCountry:'US'},
      areaServed:{'@type':'City',name:'New York City'},founder:{'@type':'Person',name:'Stanislav Ladnik',jobTitle:'Founder and Managing Attorney'},
      knowsLanguage:['English',...firm.languages],sameAs:[firm.socials.LinkedIn,firm.socials.Instagram,firm.socials.Facebook]},
@@ -404,7 +400,7 @@ function schema(page,canonical,title,description) {
   ]
   if (!page.variant) graph.push({'@type':'BreadcrumbList','@id':canonical+'#trail',
     itemListElement:crumbs(page).map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:full(path)}))})
-  if (page.post) graph.push({'@type':'BlogPosting',headline:page.title,datePublished:page.date,image:full('assets/'+page.image+'.webp'),author:{'@id':firmID},publisher:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
+  if (page.post) graph.push({'@type':'BlogPosting',headline:page.title,datePublished:page.date,author:{'@id':firmID},publisher:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
   if (page.practice) graph.push({'@type':'Service',name:page.name,url:canonical,serviceType:page.name,description,provider:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
   return JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')
 }
@@ -414,7 +410,7 @@ for (const p of pages){
   const title=p.variant?p.title:p.title+' | Ladnik Law'
   const desc=p.description||p.intro
   const canonical=full(p.variant?'':route)
-  const social=full('assets/'+(p.image||'brooklyn-bridge')+'.webp')
+  const social=full('assets/'+(p.image||byId.get(p.variant)?.scene||'sl-logo')+'.webp')
   if(!p.variant||route==='')files.push(canonical)
   write(route+'index.html',`<!doctype html>
 <html lang="en-US">
@@ -444,6 +440,14 @@ for (const p of pages){
   <main id="main">${p.variant?'':mast(p)}${p.body()}</main>
   ${footer()}${!publish && !route ? welcomeScript() : ''}
 </body></html>`)
+}
+// The old topic addresses still work for client bookmarks but are no longer separate content pages.
+for (const [former,parent] of Object.entries(formerRoutes)){
+  const dest='../'+parent+'/#'+former
+  write(area(former)+'index.html',`<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <title>${esc(serviceBySlug(parent).name)}</title><meta name="robots" content="noindex,follow">
+    <link rel="canonical" href="${full(area(parent))}"><meta http-equiv="refresh" content="0;url=${dest}"></head>
+    <body><a href="${dest}">${esc(serviceBySlug(parent).name)}</a></body></html>`)
 }
 if (!publish) {
   root='../'

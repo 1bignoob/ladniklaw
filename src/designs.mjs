@@ -1,13 +1,13 @@
-// Each menu lists its columns in display order. All four designs share the same routes.
+// Each menu references the same topic lists, regardless of screen size.
 const office='Law Office of Stanislav Ladnik PC'
 export const designs = [
-  {id:'A',path:'',label:'Office',caption:'Service menu',brand:office,logo:'header',portrait:'city',sticky:true,
-    menus:[['Practice Areas','visas defense federal injury','Immigration Law']]},
-  {id:'B',path:'home/cards-large/',label:'Law Group',caption:'Hero logo',brand:'Stanislav Ladnik Law Group',logo:'hero',portrait:'office',
-    menus:[['Immigration','visas defense federal','Applications & Court Defense'],['Practice Areas','injury']]},
-  {id:'C',path:'home/buttons-small/',label:'Portrait',caption:'Split menus',brand:office,logo:'face',portrait:'studio',heroPortrait:'skyline',sticky:true,
-    menus:[['Immigration','visas defense'],['Federal Immigration Litigation','federal'],['Personal Injury','injury']]},
-  {id:'D',path:'home/buttons-large/',label:'Signature',caption:'Immigration first',brand:office,logo:'signature',portrait:'skyline',
-    menus:[['Immigration','visas'],['Court & Detention','defense federal'],['Personal Injury','injury']]}
+  {id:'A',path:'',label:'Office',caption:'Practice Areas',brand:office,logo:'header',portrait:'city',scene:'brooklyn-bridge',
+    menus:[['Practice Areas','immigration federal injury']]},
+  {id:'B',path:'home/cards-large/',label:'Law Group',caption:'Hero seal',brand:'Stanislav Ladnik Law Group',logo:'hero',portrait:'office',scene:'midtown',
+    menus:[['Immigration','immigration federal'],['Practice Areas','injury']]},
+  {id:'C',path:'home/buttons-small/',label:'Portrait',caption:'Separate menus',brand:office,logo:'face',portrait:'skyline',scene:'heights',
+    menus:[['Immigration Law','immigration'],['Federal Immigration Litigation','federal'],['Personal Injury','injury']]},
+  {id:'D',path:'home/buttons-large/',label:'Liberty',caption:'New York Harbor',brand:office,logo:'liberty',portrait:'studio',scene:'harbor',
+    menus:[['Immigration Law','immigration federal'],['Personal Injury','injury']]}
 ]
 export const portraitFile = design => 'stanislav-ladnik-'+design.portrait+'.webp'

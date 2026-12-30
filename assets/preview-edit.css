@@ -17,26 +17,6 @@
   .tools #rotate,.tools #edit {padding:0}
   #rotate span,#edit span {display:none}
 }
-@media (hover:hover) {
-  [data-hint] {position:relative}
-  [data-hint]:after {
-    position:absolute;z-index:12;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);
-    content:attr(data-hint);pointer-events:none;padding:7px 12px;border-radius:7px;
-    color:white;background:#0b1c39;box-shadow:0 5px 16px #00102a30;white-space:nowrap;
-    font:550 15px/1.4 "DM Sans",Arial,sans-serif;opacity:0;visibility:hidden;transition:opacity .07s}
-  header [data-hint]:after {bottom:auto;top:calc(100% + 9px);right:0;left:auto;transform:none}
-  [data-hint]:hover:after,[data-hint]:focus-visible:after {opacity:1;visibility:visible}
-  @media (max-width:900px) {
-    #typing:after,#scan:after,#tour-replay:after {right:0;left:auto;transform:none}
-  }
-  @media (max-width:430px) {
-    #edit:after {left:auto;right:0;transform:none}
-    #rotate:after {left:0;transform:none}
-  }
-  @media (max-height:520px) and (max-width:900px) {
-    .tools [data-hint]:after {bottom:50%;left:auto;right:calc(100% + 10px);transform:translateY(50%)}
-  }
-}
 aside.editing {display:block;overflow:auto}
 aside.editing>:not(#edit-panel) {display:none}
 #edit-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:13px;font-size:14px}
@@ -44,6 +24,19 @@ aside.editing>:not(#edit-panel) {display:none}
 .edit-top,#edit-order>div {display:flex;align-items:center;justify-content:space-between;gap:7px}
 .edit-top strong {font:550 23px/1.2 Newsreader,Georgia,serif}
 #edit-panel p {font-size:13px;color:var(--muted);margin:0}
+#edit-panel #edit-status {font-size:12px;color:#406653}
+#edit-status:empty {display:none}
+.edit-tools,#edit-position>div {display:flex;gap:6px}
+#edit-panel .edit-tools button,#edit-position>div>button {
+  padding:4px;flex:1;gap:4px;border:1px solid #cdd2da;font-size:13px}
+#edit-panel .edit-tools [aria-pressed=true] {background:var(--ink);color:#fff}
+.edit-tools span,#edit-panel #edit-position [data-nudge] {font-size:17px;font-weight:500;line-height:1}
+#edit-position {display:grid;gap:6px;border-radius:9px;padding:10px;background:#faf7f0}
+#edit-position strong {font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edit-position>div>button {background:white}
+#edit-position #edit-return {font-size:12px;min-height:24px}
+#edit-panel #edit-reset-moves {justify-self:start;text-decoration:underline;text-underline-offset:3px;font-size:12px;min-height:25px}
+#edit-wording {min-width:0}
 #edit-panel textarea,#edit-panel select {display:block;width:100%;max-width:100%;min-width:0;appearance:auto;
   border:1px solid #ccd2da;border-radius:7px;color:inherit;background:#fff;padding:8px;font:450 14px/1.4 "DM Sans",Arial,sans-serif;resize:vertical}
 #edit-panel button {font-weight:600;min-height:33px}
@@ -62,7 +55,7 @@ aside.editing>:not(#edit-panel) {display:none}
 }
 @media(min-width:600px) and (max-width:900px) {
   #edit-panel {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #edit-panel .edit-top,#edit-scope {grid-column:1/-1}
+  #edit-panel .edit-top,#edit-scope,#edit-status {grid-column:1/-1}
 }
 @media(max-height:520px) and (max-width:900px) {
   #edit-panel .edit-top {position:static}

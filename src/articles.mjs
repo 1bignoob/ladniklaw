@@ -7,17 +7,17 @@ const crashSources=[
 ]
 export const articles=[
   {
-    slug:'reading-a-hearing-notice',date:'2026-12-28',category:'Immigration',image:'courthouse',
+    slug:'reading-a-hearing-notice',date:'2026-12-28',category:'Immigration',symbol:'mail',
     title:'The two notices in your immigration court file',
     intro:'A Notice to Appear and a hearing notice can arrive weeks apart. Keep both. Each tells you something the other may leave out.',
     sections:[
       ['Read the allegations first','On Form I-862, look for the numbered statements about identity, entry and immigration history. The government uses these statements to support a legal charge. List anything that seems wrong. A passport stamp, for instance, may show that an entry happened in a different year. Keep the original notice unmarked.'],
       ['Find the instructions for your appearance','A later hearing notice may supply or update a date, place or hearing format. Check the name and A-number on each page, especially if several relatives received mail. Keep the envelope. If two instructions conflict, contact the court or counsel promptly to confirm where and when to appear.'],
       ['Bring both to the first meeting','A master calendar hearing can set deadlines for evidence or applications. Our office can read the notices together and help identify which questions need answers before that hearing. Tell us about the nearest date when you call.']
-    ],service:'master-calendar-hearings',refs:reference('nta master')
+    ],service:'immigration-detention-defense',refs:reference('nta master')
   },
   {
-    slug:'two-year-green-card',date:'2026-12-21',category:'Immigration',image:'immigration',
+    slug:'two-year-green-card',date:'2026-12-21',category:'Immigration',symbol:'passport',
     title:'A two-year green card is easy to misread',
     intro:'Two people can have the same expiration date on their green cards and need completely different filings. The category matters as much as the date.',
     sections:[
@@ -27,7 +27,7 @@ export const articles=[
     ],service:'green-cards',refs:reference('renewal green')
   },
   {
-    slug:'after-a-brooklyn-crash',date:'2026-12-14',category:'Personal injury',image:'injury',
+    slug:'after-a-brooklyn-crash',date:'2026-12-14',category:'Personal injury',symbol:'pin',
     title:'After a Brooklyn crash, who needs which report?',
     intro:'A driver may leave a collision with a police report number and still have separate reporting or insurance tasks. Keep the different records together.',
     sections:[
@@ -37,17 +37,17 @@ export const articles=[
     ],service:'car-accident-lawyer',refs:crashSources
   },
   {
-    slug:'document-an-immigration-delay',date:'2026-12-07',category:'Federal litigation',image:'documents',
+    slug:'document-an-immigration-delay',date:'2026-12-07',category:'Federal litigation',symbol:'bank',
     title:'What to save when an immigration case stalls',
     intro:'A folder full of screen captures can still leave a gap in the story. A dated record of the last action on a case is often more useful.',
     sections:[
       ['Give each application its own timeline','A family petition and a work authorization application may be moving at different speeds. Start a separate list for each receipt number. Add the filing date, appointments, requests for evidence and the dates responses were delivered. Keep the proof of delivery with the response.'],
       ['Record the practical effect','If a delay affects a job, a family obligation or medical care, record the event and save the relevant correspondence. Describe what happened in concrete terms. A letter changing a start date tells the reader more than a general statement about financial strain.'],
       ['Ask what action is still required','Federal delay litigation depends in part on whether the agency has a specific duty to act. Time alone does not answer that question. Stanislav Ladnik can review the record and discuss the risks of pressing for a decision, including a possible denial.']
-    ],service:'immigration-mandamus',refs:reference('duty delay')
+    ],service:'federal',refs:reference('duty delay')
   },
   {
-    slug:'missing-work-after-a-crash',date:'2026-11-30',category:'Personal injury',image:'documents',
+    slug:'missing-work-after-a-crash',date:'2026-11-30',category:'Personal injury',symbol:'calendar',
     title:'Keeping track of missed work after a car crash',
     intro:'A pay stub may show a smaller check without explaining why. Pairing work records with medical restrictions can help document lost earnings.',
     sections:[

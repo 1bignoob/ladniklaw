@@ -44,7 +44,7 @@ function readLocation() {
   }
   rotated=params.get('rotate')==='1'
   typing = (params.get('typing') || saved) === 'on'
-  anchor = location.hash==='#stanislav-ladnik' && !page.value ? location.hash : ''
+  anchor = /^#[a-z][a-z0-9-]*$/.test(location.hash) ? location.hash : ''
   zoom=0
 }
 
@@ -94,7 +94,7 @@ function connect(frame) {
     a.addEventListener('click', e=>{
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       e.preventDefault()
-      goTo(home?'':route)
+      goTo(home?'':route,dest.hash)
     })
   }
 }
@@ -118,12 +118,16 @@ function connectWhenReady(frame) {
   check=requestAnimationFrame(inspect)
 }
 
-function goTo(value) {
-  const change = page.value!==value || anchor
+function goTo(value,hash='') {
+  const change = page.value!==value || anchor!==hash
   page.value=value
-  anchor=''
+  anchor=hash
   if (!change) {
-    for (const frame of document.querySelectorAll('iframe')) frame.contentWindow.scrollTo(0,0)
+    for (const frame of document.querySelectorAll('iframe')) {
+      const target=frame.contentDocument?.getElementById(hash.slice(1))
+      if(target)target.scrollIntoView()
+      else frame.contentWindow.scrollTo(0,0)
+    }
   }
   render(Boolean(change))
 }

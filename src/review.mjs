@@ -1,5 +1,5 @@
 import {icon} from './icons.mjs'
-import {designs,portraitFile} from './designs.mjs'
+import {designs} from './designs.mjs'
 
 // The review homepage can host the same viewer without navigating the top window.
 // Explicit full-view links and in-page anchors skip the first-visit experience.
@@ -37,20 +37,20 @@ export function welcomeScript() {
 export function reviewPage({mode,pages,asset,esc,base}) {
   const sections = [
     ['Firm',pages.filter(p=>!p.variant&&!p.path.startsWith('practices/')&&!p.path.startsWith('locations/')&&!p.path.startsWith('blog/'))],
-    ['Immigration',pages.filter(p=>p.section==='visas'||p.path==='practices/immigration/')],
-    ['Removal & detention',pages.filter(p=>p.section==='defense')],
-    ['Federal litigation',pages.filter(p=>p.section==='federal'||p.path==='practices/federal/')],
+    ['Immigration Law',pages.filter(p=>p.group==='immigration'||p.path==='practices/immigration/')],
+    ['Federal Immigration Litigation',pages.filter(p=>p.path==='practices/federal/')],
     ['Personal injury',pages.filter(p=>p.group==='injury'||p.path==='practices/injury/')],
     ['Blog',pages.filter(p=>p.path.startsWith('blog/'))],
     ['Locations',pages.filter(p=>p.path.startsWith('locations/'))]
   ]
   const options = sections.map(([name,items])=>`<optgroup label="${name}">${items.map(p=>
     `<option value="${esc(p.path.slice(0,-1))}">${esc(p.label)}</option>`).join('')}</optgroup>`).join('')
+  const hints={Desktop:'See the site on a computer',Tablet:'See the site on a tablet',Mobile:'See the site on a phone',Compare:'See two views side by side'}
   const views = ['Desktop','Tablet','Mobile','Compare'].map(name=>
-    `<button type="button" data-view="${name.toLowerCase()}" aria-pressed="${mode===name.toLowerCase()}">${icon(name.toLowerCase())}<span>${name}</span></button>`).join('')
-  const choices=designs.map(d=>`<button type="button" data-design="${d.id}" data-path="${d.path}" aria-label="${d.id} — ${d.label}, ${d.caption}" aria-pressed="false">
+    `<button type="button" data-hint="${hints[name]}" data-view="${name.toLowerCase()}" aria-pressed="${mode===name.toLowerCase()}">${icon(name.toLowerCase())}<span>${name}</span></button>`).join('')
+  const choices=designs.map(d=>`<button type="button" data-hint="Preview design ${d.id}" data-design="${d.id}" data-path="${d.path}" aria-label="${d.id} — ${d.label}, ${d.caption}" aria-pressed="false">
     <b>${d.id}</b><span>${d.label}<small>${d.caption}</small></span>
-    <img src="${asset(portraitFile(d))}" width="36" height="36" alt="">
+    ${icon('check')}
   </button>`).join('')
   const title = mode==='mobile'?'Mobile preview':'Website preview'
   return `<!doctype html>
@@ -84,32 +84,50 @@ export function reviewPage({mode,pages,asset,esc,base}) {
     <div id="edit-panel" hidden>
       <div class="edit-top"><strong>Edit preview</strong><button id="edit-done">Done</button></div>
       <p id="edit-scope"></p>
-      <label>Page notes<textarea id="edit-note" rows="3" maxlength="8000" placeholder="Ideas for this design…"></textarea></label>
+      <div class="edit-tools" role="group" aria-label="Edit tools">
+        <button id="edit-pin" type="button" aria-pressed="false"><span aria-hidden="true">＋</span> Add note</button>
+        <button id="edit-move" type="button" aria-pressed="false"><span aria-hidden="true">✥</span> Move</button>
+      </div>
+      <p id="edit-instructions"></p>
+      <p id="edit-status" role="status"></p>
+      <div id="edit-position" hidden>
+        <strong id="edit-target"></strong>
+        <div role="group" aria-label="Nudge selected item">
+          <button aria-label="Move left" data-nudge="-1,0">←</button>
+          <button aria-label="Move up" data-nudge="0,-1">↑</button>
+          <button aria-label="Move down" data-nudge="0,1">↓</button>
+          <button aria-label="Move right" data-nudge="1,0">→</button>
+        </div>
+        <button id="edit-return">Restore position</button>
+      </div>
+      <button id="edit-reset-moves" hidden>Reset moves at this screen size</button>
       <label>Text to edit<select id="edit-field" aria-label="Choose text"></select></label>
-      <label>Suggested wording<textarea id="edit-text" rows="3" maxlength="4000" placeholder="Select text in the preview"></textarea></label>
-      <button id="edit-undo">Restore original text</button>
+      <div id="edit-wording" hidden>
+        <label>Suggested wording<textarea id="edit-text" rows="3" maxlength="4000"></textarea></label>
+        <button id="edit-undo">Restore original text</button>
+      </div>
+      <label>Page notes<textarea id="edit-note" rows="2" maxlength="8000" placeholder="Ideas for this design…"></textarea></label>
       <div id="edit-order">
         <label>Section order<select id="edit-block" aria-label="Select section"></select></label>
         <div><button id="edit-up">↑ Up</button><button id="edit-down">↓ Down</button></div>
         <button id="edit-reset">Restore section order</button>
       </div>
-      <p id="edit-status" role="status"></p>
       <button id="edit-export">Download all drafts ${icon('arrow')}</button>
       <small>Drafts stay in this browser. Leave out client and case details. Select Edit to see your changes again.</small>
     </div>
     <div class="settings">
-      <label><span>Page</span><span class="select"><select id="page" aria-label="Page"><option value="">Home</option>${options}</select>${icon('chevron')}</span></label>
-      <label><span id="size-label">Screen size</span><span class="select"><select id="size" aria-labelledby="size-label"></select>${icon('chevron')}</span></label>
+      <label data-hint="Choose a page to preview"><span>Page</span><span class="select"><select id="page" aria-label="Page"><option value="">Home</option>${options}</select>${icon('chevron')}</span></label>
+      <label data-hint="Try a different screen size"><span id="size-label">Screen size</span><span class="select"><select id="size" aria-labelledby="size-label"></select>${icon('chevron')}</span></label>
     </div>
     <div class="designs">
-      <div class="section-label" id="design-label">Design</div>
+      <div class="section-label" id="design-label" data-hint="Choose a homepage design">Design</div>
       <div id="versions" role="group" aria-labelledby="design-label">${choices}</div>
     </div>
-    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Typewriter">
+    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Animate the slogan">
       ${icon('typewriter')}<span>Typewriter</span><i aria-hidden="true"></i>
     </button>
-    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Quick tour">${icon('help')}<span>Quick tour</span>${icon('arrow')}</button>
-    <button id="scan" type="button" aria-label="Show QR code" data-hint="Show QR code" aria-haspopup="dialog">
+    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Replay the tour">${icon('help')}<span>Quick tour</span>${icon('arrow')}</button>
+    <button id="scan" type="button" aria-label="Show QR code" data-hint="Open on your phone" aria-haspopup="dialog">
       <span id="small-code"></span><span>Open on phone<small>Scan this code to see the page on your phone.</small></span>${icon('qr')}
     </button>
   </aside>

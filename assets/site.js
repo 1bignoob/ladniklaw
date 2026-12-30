@@ -38,6 +38,9 @@ document.addEventListener('keydown', event => {
     toggle.focus()
   }
 })
+nav.addEventListener('click',e=>{
+  if(e.target.closest('a'))showNav(false)
+})
 document.documentElement.classList.add('js')
 
 // Shared pages keep their static links. Only their grouping changes with the selected mockup.
@@ -49,17 +52,17 @@ function groupNavigation(id) {
   shell.querySelector('.drop-columns').replaceChildren()
   nav.querySelectorAll('.practices').forEach(el=>el.remove())
   const before=nav.firstElementChild
-  for(const [name,keys,merged] of menu) {
+  for(const [name,keys] of menu) {
     const drop=shell.cloneNode(true)
     drop.open=false
     drop.querySelector('summary span').textContent=name
     const box=drop.querySelector('.drop-columns')
     for(const k of keys.split(' ')){
       const group=groups[k]
-      if(k==='visas')group.querySelector('.group-link').textContent=merged||group.dataset.heading
       box.append(group)
     }
     box.dataset.count=box.childElementCount
+    drop.querySelector('.text-link').hidden=name!=='Practice Areas'
     nav.insertBefore(drop,before)
   }
   nav.dataset.grouped=id
@@ -94,17 +97,13 @@ function setVersion() {
     else a.removeAttribute('aria-current')
   })
   document.querySelectorAll('[data-home]').forEach(a=>a.href=active.href)
-  // The shared About page follows the homepage selected in this tab.
-  const photo = document.querySelector('.profile .portrait')
-  const src = active.dataset.portrait
-  if (photo && src && photo.getAttribute('src') !== src) photo.src = src
 }
 if (location.protocol==='file:') {
   document.querySelectorAll('a[href$="/"]').forEach(a=>{
     if (a.protocol==='file:') a.href+='index.html'
   })
 }
-// A and B use the same regular links in desktop columns and native phone submenus.
+// Only the combined Practice Areas menu needs a second level on phones.
 function phoneBranches() {
   for(const box of nav.querySelectorAll('.drop-columns')) {
     if(Number(box.dataset.count)<3)continue
@@ -117,10 +116,6 @@ function phoneBranches() {
     if(nested)continue
     const branches=[]
     for(const group of groups){
-      if(group.dataset.group==='defense') {
-        branches[0].append(group)
-        continue
-      }
       const branch=document.createElement('details')
       branch.className='nav-branch'
       const title=document.createElement('summary')

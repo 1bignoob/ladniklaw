@@ -8,18 +8,18 @@
   <meta name="theme-color" content="#0b1c39">
   <meta name="description" content="Review Stanislav Ladnik pages on a phone, tablet or desktop and compare homepage designs side by side.">
   <link rel="icon" href="../assets/sl-logo.webp">
-  <link rel="stylesheet" href="../assets/preview-ui.css?v=0f90eca80b">
+  <link rel="stylesheet" href="../assets/preview-ui.css?v=2cc14eca69">
   <link rel="stylesheet" href="../assets/preview-tour.css?v=ea6c0333d2">
   <script defer src="../assets/preview-qr.js?v=145b838053"></script>
   <script defer src="../assets/preview-tour.js?v=1da407d21f"></script>
-  <link rel="stylesheet" href="../assets/preview-edit.css?v=fb06c3d0af">
-  <script defer src="../assets/preview-edit.js?v=0c2b16e189"></script>
-  <script defer src="../assets/preview-ui.js?v=576afe2880"></script>
+  <link rel="stylesheet" href="../assets/preview-edit.css?v=4f1bae374c">
+  <script defer src="../assets/preview-edit.js?v=0af86eee75"></script>
+  <script defer src="../assets/preview-ui.js?v=e5f5546863"></script>
 </head>
 <body data-base="/ladniklaw/">
   <header>
     <h1><img src="../assets/sl-logo.webp" width="36" height="36" alt=""> <span>Stanislav Ladnik<small>Website preview</small></span></h1>
-    <nav aria-label="Device preview"><button type="button" data-view="desktop" aria-pressed="false"><svg aria-hidden="true" class="icon i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></svg><span>Desktop</span></button><button type="button" data-view="tablet" aria-pressed="false"><svg aria-hidden="true" class="icon i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="2" width="17" height="20" rx="2.5"/><path d="M11 19h2"/></svg><span>Tablet</span></button><button type="button" data-view="mobile" aria-pressed="true"><svg aria-hidden="true" class="icon i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.5" width="13" height="21" rx="2.6"/><path d="M10.5 19.4h3"/></svg><span>Mobile</span></button><button type="button" data-view="compare" aria-pressed="false"><svg aria-hidden="true" class="icon i-compare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M12 3v18M5 12h4m-2-2-2 2 2 2m12-2h-4m2-2 2 2-2 2"/></svg><span>Compare</span></button></nav>
+    <nav aria-label="Device preview"><button type="button" data-hint="See the site on a computer" data-view="desktop" aria-pressed="false"><svg aria-hidden="true" class="icon i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></svg><span>Desktop</span></button><button type="button" data-hint="See the site on a tablet" data-view="tablet" aria-pressed="false"><svg aria-hidden="true" class="icon i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="2" width="17" height="20" rx="2.5"/><path d="M11 19h2"/></svg><span>Tablet</span></button><button type="button" data-hint="See the site on a phone" data-view="mobile" aria-pressed="true"><svg aria-hidden="true" class="icon i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.5" width="13" height="21" rx="2.6"/><path d="M10.5 19.4h3"/></svg><span>Mobile</span></button><button type="button" data-hint="See two views side by side" data-view="compare" aria-pressed="false"><svg aria-hidden="true" class="icon i-compare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M12 3v18M5 12h4m-2-2-2 2 2 2m12-2h-4m2-2 2 2-2 2"/></svg><span>Compare</span></button></nav>
     <div class="actions">
       <a id="open" href="../" data-hint="Open full view" aria-label="Open full view" target="_blank" rel="noopener"><svg aria-hidden="true" class="icon i-upRight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       <button id="copy" type="button" aria-label="Copy link" data-hint="Copy link"><svg aria-hidden="true" class="icon i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a5 5 0 0 0 7.2 0l3-3a5 5 0 1 0-7.1-7.1l-1.8 1.8M14 10.5a5 5 0 0 0-7.2 0l-3 3a5 5 0 1 0 7.1 7.1l1.8-1.8"/></svg><span>Copy link</span></button>
@@ -29,44 +29,62 @@
     <div id="edit-panel" hidden>
       <div class="edit-top"><strong>Edit preview</strong><button id="edit-done">Done</button></div>
       <p id="edit-scope"></p>
-      <label>Page notes<textarea id="edit-note" rows="3" maxlength="8000" placeholder="Ideas for this design…"></textarea></label>
+      <div class="edit-tools" role="group" aria-label="Edit tools">
+        <button id="edit-pin" type="button" aria-pressed="false"><span aria-hidden="true">＋</span> Add note</button>
+        <button id="edit-move" type="button" aria-pressed="false"><span aria-hidden="true">✥</span> Move</button>
+      </div>
+      <p id="edit-instructions"></p>
+      <p id="edit-status" role="status"></p>
+      <div id="edit-position" hidden>
+        <strong id="edit-target"></strong>
+        <div role="group" aria-label="Nudge selected item">
+          <button aria-label="Move left" data-nudge="-1,0">←</button>
+          <button aria-label="Move up" data-nudge="0,-1">↑</button>
+          <button aria-label="Move down" data-nudge="0,1">↓</button>
+          <button aria-label="Move right" data-nudge="1,0">→</button>
+        </div>
+        <button id="edit-return">Restore position</button>
+      </div>
+      <button id="edit-reset-moves" hidden>Reset moves at this screen size</button>
       <label>Text to edit<select id="edit-field" aria-label="Choose text"></select></label>
-      <label>Suggested wording<textarea id="edit-text" rows="3" maxlength="4000" placeholder="Select text in the preview"></textarea></label>
-      <button id="edit-undo">Restore original text</button>
+      <div id="edit-wording" hidden>
+        <label>Suggested wording<textarea id="edit-text" rows="3" maxlength="4000"></textarea></label>
+        <button id="edit-undo">Restore original text</button>
+      </div>
+      <label>Page notes<textarea id="edit-note" rows="2" maxlength="8000" placeholder="Ideas for this design…"></textarea></label>
       <div id="edit-order">
         <label>Section order<select id="edit-block" aria-label="Select section"></select></label>
         <div><button id="edit-up">↑ Up</button><button id="edit-down">↓ Down</button></div>
         <button id="edit-reset">Restore section order</button>
       </div>
-      <p id="edit-status" role="status"></p>
       <button id="edit-export">Download all drafts <svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg></button>
       <small>Drafts stay in this browser. Leave out client and case details. Select Edit to see your changes again.</small>
     </div>
     <div class="settings">
-      <label><span>Page</span><span class="select"><select id="page" aria-label="Page"><option value="">Home</option><optgroup label="Firm"><option value="practice-areas">Practice Areas</option><option value="about">About</option><option value="contact">Contact</option><option value="faq">FAQs</option></optgroup><optgroup label="Immigration"><option value="practices/immigration">Immigration Law</option><option value="practices/family-visas">Family Immigration &amp; Fiancé Visas</option><option value="practices/work-permits-travel-documents">Work Permits &amp; Travel Documents</option><option value="practices/green-cards">Green Cards &amp; Adjustment of Status</option><option value="practices/citizenship-and-naturalization">Citizenship &amp; Naturalization</option><option value="practices/nonimmigrant-visas">Nonimmigrant Visas</option><option value="practices/asylum">Asylum &amp; Humanitarian Relief</option><option value="practices/immigration-appeals">Immigration Appeals &amp; Motions</option></optgroup><optgroup label="Removal & detention"><option value="practices/removal-defense">Deportation &amp; Removal Defense</option><option value="practices/immigration-court">Immigration Court Representation</option><option value="practices/master-calendar-hearings">Master Calendar Hearings</option><option value="practices/immigration-bond">Immigration Bond Hearings</option><option value="practices/ice-release">Release from ICE Custody</option><option value="practices/stays-of-removal">Stays of Removal</option></optgroup><optgroup label="Federal litigation"><option value="practices/federal">Federal Immigration Litigation</option><option value="practices/habeas-corpus">Immigration Habeas Corpus</option><option value="practices/immigration-mandamus">Mandamus for Immigration Delays</option><option value="practices/federal-agency-review">Federal Review of Agency Decisions</option><option value="practices/prolonged-detention">Unlawful or Prolonged Detention</option></optgroup><optgroup label="Personal injury"><option value="practices/injury">Personal Injury</option><option value="practices/car-accident-lawyer">Car Accidents</option><option value="practices/truck-accident-lawyer">Truck Accidents</option><option value="practices/slip-and-fall-lawyer">Slip &amp; Fall Accidents</option><option value="practices/wrongful-death-lawyer">Wrongful Death</option><option value="practices/medical-malpractice">Medical Malpractice</option></optgroup><optgroup label="Blog"><option value="blog">Blog</option><option value="blog/reading-a-hearing-notice">The two notices in your immigration court file</option><option value="blog/two-year-green-card">A two-year green card is easy to misread</option><option value="blog/after-a-brooklyn-crash">After a Brooklyn crash, who needs which report?</option><option value="blog/document-an-immigration-delay">What to save when an immigration case stalls</option><option value="blog/missing-work-after-a-crash">Keeping track of missed work after a car crash</option></optgroup><optgroup label="Locations"><option value="locations">Locations</option><option value="locations/brooklyn">Brooklyn</option><option value="locations/queens">Queens</option><option value="locations/manhattan">Manhattan</option></optgroup></select><svg aria-hidden="true" class="icon i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></label>
-      <label><span id="size-label">Screen size</span><span class="select"><select id="size" aria-labelledby="size-label"></select><svg aria-hidden="true" class="icon i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></label>
+      <label data-hint="Choose a page to preview"><span>Page</span><span class="select"><select id="page" aria-label="Page"><option value="">Home</option><optgroup label="Firm"><option value="practice-areas">Practice Areas</option><option value="about">About</option><option value="contact">Contact</option><option value="faq">FAQs</option></optgroup><optgroup label="Immigration Law"><option value="practices/immigration">Immigration Law</option><option value="practices/family-visas">Family Reunion</option><option value="practices/work-permits-travel-documents">Work Authorization &amp; Travel Documents</option><option value="practices/green-cards">Green Cards &amp; Adjustment of Status</option><option value="practices/citizenship-and-naturalization">Citizenship &amp; Naturalization</option><option value="practices/removal-defense">Deportation &amp; Removal Defense</option><option value="practices/nonimmigrant-visas">Nonimmigrant Visas</option><option value="practices/immigration-appeals">Immigration Appeals &amp; Motions</option><option value="practices/asylum">Asylum &amp; Humanitarian Relief</option><option value="practices/immigration-detention-defense">Deportation, Removal &amp; Immigration Detention Defense</option></optgroup><optgroup label="Federal Immigration Litigation"><option value="practices/federal">Federal Immigration Litigation</option></optgroup><optgroup label="Personal injury"><option value="practices/injury">Personal Injury</option><option value="practices/car-accident-lawyer">Car Accidents</option><option value="practices/truck-accident-lawyer">Truck Accidents</option><option value="practices/slip-and-fall-lawyer">Slip &amp; Fall Accidents</option><option value="practices/wrongful-death-lawyer">Wrongful Death</option><option value="practices/medical-malpractice">Medical Malpractice</option></optgroup><optgroup label="Blog"><option value="blog">Blog</option><option value="blog/reading-a-hearing-notice">The two notices in your immigration court file</option><option value="blog/two-year-green-card">A two-year green card is easy to misread</option><option value="blog/after-a-brooklyn-crash">After a Brooklyn crash, who needs which report?</option><option value="blog/document-an-immigration-delay">What to save when an immigration case stalls</option><option value="blog/missing-work-after-a-crash">Keeping track of missed work after a car crash</option></optgroup><optgroup label="Locations"><option value="locations">Locations</option><option value="locations/brooklyn">Brooklyn</option><option value="locations/queens">Queens</option><option value="locations/manhattan">Manhattan</option></optgroup></select><svg aria-hidden="true" class="icon i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></label>
+      <label data-hint="Try a different screen size"><span id="size-label">Screen size</span><span class="select"><select id="size" aria-labelledby="size-label"></select><svg aria-hidden="true" class="icon i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></label>
     </div>
     <div class="designs">
-      <div class="section-label" id="design-label">Design</div>
-      <div id="versions" role="group" aria-labelledby="design-label"><button type="button" data-design="A" data-path="" aria-label="A — Office, Service menu" aria-pressed="false">
-    <b>A</b><span>Office<small>Service menu</small></span>
-    <img src="../assets/stanislav-ladnik-city.webp" width="36" height="36" alt="">
-  </button><button type="button" data-design="B" data-path="home/cards-large/" aria-label="B — Law Group, Hero logo" aria-pressed="false">
-    <b>B</b><span>Law Group<small>Hero logo</small></span>
-    <img src="../assets/stanislav-ladnik-office.webp" width="36" height="36" alt="">
-  </button><button type="button" data-design="C" data-path="home/buttons-small/" aria-label="C — Portrait, Split menus" aria-pressed="false">
-    <b>C</b><span>Portrait<small>Split menus</small></span>
-    <img src="../assets/stanislav-ladnik-studio.webp" width="36" height="36" alt="">
-  </button><button type="button" data-design="D" data-path="home/buttons-large/" aria-label="D — Signature, Immigration first" aria-pressed="false">
-    <b>D</b><span>Signature<small>Immigration first</small></span>
-    <img src="../assets/stanislav-ladnik-skyline.webp" width="36" height="36" alt="">
+      <div class="section-label" id="design-label" data-hint="Choose a homepage design">Design</div>
+      <div id="versions" role="group" aria-labelledby="design-label"><button type="button" data-hint="Preview design A" data-design="A" data-path="" aria-label="A — Office, Practice Areas" aria-pressed="false">
+    <b>A</b><span>Office<small>Practice Areas</small></span>
+    <svg aria-hidden="true" class="icon i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
+  </button><button type="button" data-hint="Preview design B" data-design="B" data-path="home/cards-large/" aria-label="B — Law Group, Hero seal" aria-pressed="false">
+    <b>B</b><span>Law Group<small>Hero seal</small></span>
+    <svg aria-hidden="true" class="icon i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
+  </button><button type="button" data-hint="Preview design C" data-design="C" data-path="home/buttons-small/" aria-label="C — Portrait, Separate menus" aria-pressed="false">
+    <b>C</b><span>Portrait<small>Separate menus</small></span>
+    <svg aria-hidden="true" class="icon i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
+  </button><button type="button" data-hint="Preview design D" data-design="D" data-path="home/buttons-large/" aria-label="D — Liberty, New York Harbor" aria-pressed="false">
+    <b>D</b><span>Liberty<small>New York Harbor</small></span>
+    <svg aria-hidden="true" class="icon i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
   </button></div>
     </div>
-    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Typewriter">
+    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Animate the slogan">
       <svg aria-hidden="true" class="icon i-typewriter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10V3h13v7M9 6.5h6M2 10h20"/><path d="m4.5 10-2 8.5A2 2 0 0 0 4.5 21h15a2 2 0 0 0 2-2.5l-2-8.5"/><path d="M7 14h.3m3 0h.3m3 0h.3m3 0h.3M8 17.5h8" stroke-width="2"/></svg><span>Typewriter</span><i aria-hidden="true"></i>
     </button>
-    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Quick tour"><svg aria-hidden="true" class="icon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="M9 9a3 3 0 0 1 6 .2c0 2-3 2-3 4.4M12 17h.01" stroke-width="2"/></svg><span>Quick tour</span><svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg></button>
-    <button id="scan" type="button" aria-label="Show QR code" data-hint="Show QR code" aria-haspopup="dialog">
+    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Replay the tour"><svg aria-hidden="true" class="icon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="M9 9a3 3 0 0 1 6 .2c0 2-3 2-3 4.4M12 17h.01" stroke-width="2"/></svg><span>Quick tour</span><svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg></button>
+    <button id="scan" type="button" aria-label="Show QR code" data-hint="Open on your phone" aria-haspopup="dialog">
       <span id="small-code"></span><span>Open on phone<small>Scan this code to see the page on your phone.</small></span><svg aria-hidden="true" class="icon i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zm12 0h2v3h4m-7 4h2m5-7v1m-1 6h1M6 6h1m10 0h1M6 17h1"/></svg>
     </button>
   </aside>

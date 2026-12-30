@@ -218,3 +218,44 @@ noscript a {text-decoration:underline}
   #stage {margin-right:42px}
 }
 @media(prefers-reduced-motion:reduce){*,*:after{transition:none!important}}
+
+#versions .i-check {margin-left:auto;color:var(--gold);visibility:hidden}
+#versions [aria-pressed=true] .i-check {visibility:visible}
+@media(max-width:900px){#versions .i-check {display:none}}
+/* Deliberate, native-looking help for the custom viewer only. */
+@media (hover:hover) {
+  [data-hint] {position:relative}
+  [data-hint]::after {
+    position:absolute;z-index:21;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+    content:attr(data-hint);pointer-events:none;padding:5px 9px;border:1px solid #b8b8b8;
+    border-radius:4px;box-shadow:0 2px 6px #0002;background:#fafafa;color:#222;
+    font:400 16px/1.3 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-align:left;
+    width:max-content;max-width:min(240px,80vw);white-space:normal;
+    opacity:0;visibility:hidden;transition:opacity .06s,visibility 0s}
+  [data-hint]:is(:hover,:focus-visible)::after,
+  .settings label:has(:focus-visible)::after {visibility:visible;opacity:1;transition-delay:.36s}
+  header [data-hint]::after {bottom:auto;top:calc(100% + 9px)}
+  .actions [data-hint]::after {left:auto;right:0;transform:none}
+  .settings label::after {bottom:auto;top:calc(100% + 5px)}
+  .settings label:has(#size):is(:hover,:focus-visible)::after,
+  .settings label:has(#size:focus-visible)::after {content:attr(data-hint)}
+  body:has([data-view=compare][aria-pressed=true]) .settings label:has(#size)::after {content:"Choose what to compare"}
+  @media (min-width:901px) {
+    aside [data-hint]::after {left:0;transform:none;max-width:100%}
+  }
+  @media(max-width:900px) {
+    #versions {overflow:visible}
+    #typing::after,#scan::after,#tour-replay::after,.settings label:last-child::after,nav [data-view=compare]::after {
+      right:0;left:auto;transform:none}
+    .settings label:first-child::after,nav [data-view=desktop]::after,#versions [data-hint]::after {left:0;transform:none}
+  }
+  @media(max-width:440px) {
+    #edit::after {left:auto;right:0;transform:none}
+    #rotate::after {left:0;transform:none}
+    nav [data-hint]::after {max-width:45vw}
+  }
+  @media(max-height:520px) and (max-width:900px) {
+    .tools [data-hint]::after {bottom:50%;left:auto;right:calc(100% + 10px);transform:translateY(50%)}
+  }
+}
+

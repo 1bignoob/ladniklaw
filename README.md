@@ -12,15 +12,15 @@ The first visit to the plain project address opens a guided preview in place. Th
 | --- | --- | --- |
 | [A](https://1bignoob.github.io/ladniklaw/?v=A) | Larger seal and two-line office name | Sticky header with a single Practice Areas menu |
 | [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Stanislav Ladnik Law Group with the seal beside the headline | Separate Immigration and Practice Areas menus |
-| [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Round portrait beside the headline | Sticky header with Immigration, Federal Immigration Litigation and Personal Injury |
-| [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | Prominent portrait and immigration first | Immigration, Court & Detention and Personal Injury |
+| [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Round portrait beside the headline | Sticky header with Immigration Law, Federal Immigration Litigation and Personal Injury |
+| [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | New York Harbor with the Statue of Liberty | Immigration Law and Personal Injury |
 
-All four versions use the same two practice buttons. Earlier review links still work. The A/B bar stays at the right edge on desktop. Scroll up to reveal the compact bar on a phone. Its top button toggles the headline animation for this browser. Each of the four slogans pauses for three seconds. Reduced motion shows whole slogans without typing. The selected design follows navigation within the tab. Shared content has one canonical URL per topic.
+All four versions use the same two practice buttons. Earlier review links still work. The A/B bar stays at the right edge on desktop. Scroll up to reveal the compact bar on a phone. Its top button toggles the headline animation for this browser. Each of the eight single-line slogans pauses for three seconds. Reduced motion shows whole slogans without typing. The selected design follows navigation within the tab. Shared content has one canonical URL per topic.
 
 ## Compare and annotate
 
-- Open the [desktop viewer](https://1bignoob.github.io/ladniklaw/preview/) or [phone viewer](https://1bignoob.github.io/ladniklaw/mobile/). Use the page selector to reach any of the 40 public-facing pages. The phone preview is interactive. **Rotate** switches the selected phone between portrait and landscape. In Compare, it rotates every phone shown. Copy link keeps the view, size, rotation, design choices, page and typewriter setting.
-- Choose **Edit** below the preview. Click eligible text or use the text selector, enter a suggestion, add notes, or select a page section and move it up or down. The first pane is editable in Compare. The headline pauses for edits. **Done** returns to the published version. Choose **Edit** again to see the saved draft.
+- Open the [desktop viewer](https://1bignoob.github.io/ladniklaw/preview/) or [phone viewer](https://1bignoob.github.io/ladniklaw/mobile/). Use the page selector to reach any of the 32 public-facing pages. The phone preview is interactive. **Rotate** switches the selected phone between portrait and landscape. In Compare, it rotates every phone shown. Copy link keeps the view, size, rotation, design choices, page and typewriter setting.
+- Choose **Edit** below the preview. Click a blank spot to place a sticky, click existing text to edit it or choose **Add note** to place a note over text. Drag a logo, heading, menu item or button. Use **Move** and the arrows for precise changes. Positions save per preview width. Links stay inactive during editing. You can still reorder sections. The first pane is editable in Compare. The headline pauses for edits. **Done** returns to the published version. Choose **Edit** again to see the saved draft.
 - Drafts are local to this browser and grouped by project, design and page. Clearing browser data removes them. Avoid case details and confidential information. **Download all drafts** exports a JSON file for review. Links and QR codes only share the site and preview settings. There is no remote draft database, login or automatic publishing from the editor.
 
 ## Build and validate
@@ -32,12 +32,12 @@ node src/build.mjs
 node src/check.mjs
 ```
 
-The review build contains 40 canonical pages, three more homepages and two viewers. The checks cover internal references, page counts, canonical metadata, the sitemap, JSON-LD, image paths and the review controls. Serve the root under `/ladniklaw/` to test the initial tour. Use a separate browser profile for a fresh visit.
+The review build contains 32 canonical pages, three alternate homepages, two viewers and nine forwarding pages for old bookmarks. The checks cover internal references, page counts, canonical metadata, the sitemap, JSON-LD, image paths and the review controls. Serve the root under `/ladniklaw/` to test the initial tour. Use a separate browser profile for a fresh visit.
 
 | Change | Files |
 | --- | --- |
 | Office details, other services, locations and FAQs | `src/content.mjs` |
-| Immigration topics, category names and reference links | `src/immigration.mjs` |
+| Immigration topics, category names and reference links | `src/immigration.mjs`, `src/immigration-topics.mjs` and `src/court-topics.mjs` |
 | Blog articles and sample dates | `src/articles.mjs` |
 | Design registry, header menus and portraits | `src/designs.mjs` |
 | Site templates, slogans and metadata | `src/build.mjs` |
@@ -57,6 +57,6 @@ node src/build.mjs ../ladnik-release https://ladniklaw.com/ --production --varia
 node src/check.mjs ../ladnik-release --production
 ```
 
-The [firm website](https://ladniklaw.com/), [profile](https://ladniklaw.com/about) and [contact page](https://ladniklaw.com/contact) provide the office details and credentials. The immigration outline was reorganized into 17 linked services, including a single habeas page accessible through both detention and federal litigation. Each service and article links to supporting materials. The blog uses sample publication dates one week apart.
+The [firm website](https://ladniklaw.com/), [profile](https://ladniklaw.com/about) and [contact page](https://ladniklaw.com/contact) provide the office details and credentials. The supplied immigration headings are the page names. The seven initial headings, Asylum & Humanitarian Relief and Deportation, Removal & Immigration Detention Defense appear under Immigration Law. The four federal links open sections of Federal Immigration Litigation. The detention page covers all seven of its listed subjects in order. Each service and article links to supporting materials. The blog uses sample publication dates one week apart.
 
-The SL artwork comes from the earlier site. Portraits are AI-assisted variations of the firm photograph. The cityscape, family, crash, courthouse and documents are generated illustrations. Font licenses are in `assets/`. Before a firm launch, confirm the brand, photographs, services, fees, advertising disclosures, legal copy and actual article dates with the attorney. Review previous site redirects and verify the intake method. The review site links to the current firm contact form. A release uses phone and email until a form handler is available.
+The SL artwork comes from the earlier site. Portraits are AI-assisted variations of the firm photograph. Each editorial photograph appears once across the site. The New York scenes, family, crash, courthouse, ceremony and paperwork photos are generated illustrations. Font licenses are in `assets/`. Before a firm launch, confirm the brand, photographs, services, fees, advertising disclosures, legal copy and actual article dates with the attorney. Review previous site redirects and verify the intake method. The review site links to the current firm contact form. A release uses phone and email until a form handler is available.

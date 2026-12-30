@@ -1,216 +1,231 @@
-// Sources are attached to the topic they support. Shared topics have one URL across all four menus.
-const guide=(name,path)=>[name,'https://www.usa.gov/'+path]
-const doj=(name,path)=>[name,'https://www.justice.gov/eoir/'+path]
-const court=(name,num)=>doj(name,'policy-manual-eoir/part-II/icpm/chapter-'+num)
-const board=(name,num)=>doj(name,'policy-manual-eoir/part-III/bia/chapter-'+num)
-const law=(name,title,section)=>[name,'https://uscode.house.gov/us/usc/t'+title+'/s'+section+'/']
-const sources = {
-  family:guide('Sponsoring a relative','sponsor-family-member'),
-  fiance:guide('K-1 fiancé visas','fiance-visa'),
-  work:guide('Employment authorization','work-permit-ead'),
-  travel:['USCIS travel document instructions','https://www.uscis.gov/files/form/i-131instr.pdf'],
-  green:guide('Adjustment of status','adjustment-of-status'),
-  renewal:guide('Renewing or replacing a card','renew-green-card'),
-  citizen:guide('Steps to naturalization','naturalization'),
-  visa:['Visa categories','https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/all-visa-categories.html'],
-  stay:['Visa expiration and length of stay','https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-expiration-date.html'],
-  asylum:doj('Asylum and related protections','asylum-withholding-removal-convention-against-torture'),
-  protection:['USCIS asylum application','https://www.uscis.gov/i-589'],
-  victims:['Visas for crime victims','https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/visas-for-victims-of-criminal-activity.html'],
-  appeal:board('Appealing to the Board','3-4'),
-  reopen:court('Motions to reopen','4-7'),
-  reconsider:court('Motions to reconsider','4-8'),
-  nta:doj('Understanding a Notice to Appear','notice-appear'),
-  counsel:doj('Legal representation in immigration court','legal-representation-icor'),
-  master:court('Master calendar hearings','3-14'),
-  merits:court('Individual hearings','3-15'),
-  bond:court('Immigration bond proceedings','8-3'),
-  parole:['Parole and custody decisions','https://www.law.cornell.edu/cfr/text/8/212.5'],
-  custody:['Detention and release rules','https://www.law.cornell.edu/cfr/text/8/236.1'],
-  stays:board('Discretionary stays','5-3'),
-  automatic:board('Automatic stays','5-2'),
-  ice:['Request for a stay from ICE','https://www.ice.gov/doclib/forms/i246.pdf'],
-  habeas:law('Federal habeas statute',28,2241),
-  detention:law('Detention after a removal order',8,1231),
-  zad:['U.S. Supreme Court, Zadvydas v. Davis','https://www.govinfo.gov/content/pkg/USREPORTS-533/pdf/USREPORTS-533-678.pdf'],
-  duty:law('Federal mandamus statute',28,1361),
-  delay:law('Scope of judicial review',5,706),
-  final:law('Reviewable agency actions',5,704),
-  judicial:law('Judicial review of removal orders',8,1252),
-  petition:['Second Circuit petitions for review','https://www.ca2.uscourts.gov/clerk/case_filing/appealing_a_case/agency_case/petition_for_review.html']
-}
-export const reference = keys => keys.split(' ').map(k=>sources[k])
-export const pathways = {
-  visas:'Visas & Immigration Services',
-  defense:'Removal & Detention Defense',
-  federal:'Federal Immigration Litigation'
-}
-export const federal = {
-  name:pathways.federal,title:'Federal Immigration Litigation in New York', image:'courthouse',icon:'bank',
-  description:'Explore federal court options in New York for immigration delays, agency decisions and detention. Speak with Stanislav Ladnik in Brooklyn.',
-  intro:'A case can stall for months, end in a denial, or leave someone in custody. Each problem raises a different question about what a federal judge can do.',
-  heading:'What has happened in your case?',
-  note:'Bring the full decision, the envelope it came in and any appeal or custody records. Our office can identify the agency involved, examine the court’s authority and flag dates that need immediate attention.'
-}
-function topic(section,slug,name,short,intro,heading,body,helpTitle,help,bring,question,answer,refs,related,image) {
-  const group=section==='federal'?'federal':'immigration'
-  return {group,section,slug,name,short,intro,heading,body,helpTitle,help,bring,question,answer,
-    title:name+' in New York',description:intro,refs:reference(refs),related:related.split(' '),
-    image:image||(section==='visas'?'documents':'courthouse')}
-}
-export const immigrationServices=[
-  topic('visas','family-visas','Family Immigration & Fiancé Visas','Petitions for relatives, marriage green cards and K-1 visas.',
-    'Getting married in Brooklyn and joining a spouse overseas involve different paperwork. Start with where each of you lives and whether you are already married.',
-    'Which family route fits?',
-    'A family petition usually asks USCIS to recognize a qualifying relationship. A U.S. citizen or permanent resident may petition for certain relatives. The sponsor’s status, the relationship and sometimes the relative’s age or marital status affect the visa category. After approval, a relative abroad may need a consular interview. Someone already here needs a separate assessment of eligibility to apply in the United States.',
-    'Preparing a petition for your family',
-    'Stanislav Ladnik can map out the steps for both partners, from the first petition through an interview. For a marriage case, we look for records that tell the story of your shared life, including periods you have had to spend apart.',
-    ['Marriage, birth and prior divorce records','Your current locations and immigration history','Joint records and notices from earlier filings'],
-    'What if we are engaged?','A U.S. citizen may be able to sponsor a fiancé abroad for a K-1 visa. That route generally requires marriage to the petitioner within 90 days of arrival, followed by a separate application for residence.',
-    'family fiance green','green-cards nonimmigrant-visas','immigration'),
-  topic('visas','work-permits-travel-documents','Work Permits & Travel Documents','Employment authorization, renewals and advance parole.',
-    'A pending case can raise two urgent questions. When can I work, and can I travel to see my family? The answers depend on different rules.',
-    'Two documents with different purposes',
-    'An Employment Authorization Document can show permission to work for a particular period. Some people already have work authorization through their status. Others need a qualifying category for Form I-765. Advance parole is a separate travel document often requested on Form I-131. A pending application, an airline ticket or a work card alone does not establish a right to return.',
-    'What we check before you travel',
-    'Our office compares the category on your card with the filing receipt and your underlying case. Before a trip, we review prior entries, any court orders and the consequences departure may have for an application that is still pending.',
-    ['Front and back of any work or travel card','Application receipts and expiration dates','Travel dates and the reason for the trip'],
-    'Does advance parole guarantee entry?','No. Border officials make a decision when you return. Get advice before leaving, especially if you have an old order or a history of time without lawful status.',
-    'work travel','green-cards asylum'),
-  topic('visas','green-cards','Green Cards & Adjustment of Status','Permanent residence, card renewals and removal of conditions.',
-    'You may be applying for residence for the first time, replacing a lost card or approaching the end of a two-year conditional card. Each calls for a different filing.',
-    'Start with the card or petition you have',
-    'Adjustment of status is a way for eligible people in the United States to apply for permanent residence. Eligibility can turn on the basis for the petition, how you entered, visa availability and your immigration history. A person applying abroad will usually follow a consular process. For an existing resident, renewing a regular card or correcting a printing error may involve Form I-90.',
-    'A review of your residency records',
-    'Bring the card and every receipt to the Brooklyn office. We can check the category, reconcile names and dates across filings, and discuss whether a marriage-based petition to remove conditions needs joint evidence or a waiver analysis.',
-    ['Passport, entry record and any green card','Petition and adjustment receipts','Evidence of shared life if residence was based on marriage'],
-    'Can I renew my two-year marriage card with Form I-90?','Removal of conditions generally requires Form I-751. Timing and exceptions depend on the filing basis. Seek advice early, including if you are separated or the card has expired.',
-    'green renewal','family-visas citizenship-and-naturalization','immigration'),
-  topic('visas','citizenship-and-naturalization','Citizenship & Naturalization','Eligibility, applications, interview preparation and the oath.',
-    'A naturalization interview often begins with ordinary details, such as past addresses and trips. A missing date can point to a larger question about eligibility.',
-    'Build a reliable travel history',
-    'For naturalization, continuous residence and physical presence are separate requirements. Long absences deserve special attention even if your home remained in New York. Other considerations include the basis for applying, good moral character, and English and civics requirements or exceptions. Some people may already be citizens through a parent.',
-    'Practicing for your interview',
-    'With Stanislav Ladnik, you can reconstruct trips from passport stamps and other records, then practice answering questions about the application in your own words. Bring any concern about a past arrest or inaccurate filing to the first meeting.',
-    ['Resident card and old passports','Addresses, workplaces and travel dates','Court dispositions and any prior immigration decisions'],
-    'What follows a successful interview?','USCIS may issue a decision or ask for additional evidence. An applicant who is approved generally becomes a citizen at the oath ceremony.',
-    'citizen','green-cards work-permits-travel-documents'),
-  topic('visas','nonimmigrant-visas','Nonimmigrant Visas','Visits, business trips, study and treaty investments.',
-    'What will you actually do in the United States? A business meeting, a semester in school and managing an investment can require very different visa categories.',
-    'Match the visa to the activity',
-    'Temporary visitors may travel for qualifying business activities or tourism under B categories. Academic and vocational study can fall under F or M categories. For a treaty investor, nationality, the enterprise and the investment all matter. Permission to attend meetings does not automatically authorize employment. A visa’s expiration date can differ from the end of an authorized stay.',
-    'How we review your travel plans',
-    'We work through the proposed itinerary with you. A school’s start date, a contract describing your role or a business plan can reveal a mismatch before it becomes an interview problem.',
-    ['Passport and prior visa or refusal records','School, meeting or investment documents','Most recent I-94 record if you are here'],
-    'Which date tells me how long I can stay?','Check your admission record and any later status decision. An I-94 may show a date or a duration-of-status notation. The visa stamp alone cannot answer this question.',
-    'visa stay','work-permits-travel-documents family-visas'),
-  topic('visas','asylum','Asylum & Humanitarian Relief','Protection from persecution and other humanitarian options.',
-    'If returning home feels dangerous, begin with a private conversation about what happened, who was involved and what you believe would happen if you returned.',
-    'What does a protection claim need to show?',
-    'Asylum generally requires past persecution or a well-founded fear of persecution connected to race, religion, nationality, political opinion or membership in a particular social group. A one-year filing rule generally applies, with exceptions. Withholding of removal and protection under the Convention Against Torture have different standards. Some survivors of qualifying crimes may also have a separate immigration option.',
-    'Telling your story safely',
-    'You can start with a timeline in the language you know best. Stanislav Ladnik speaks Russian and Ukrainian, among other languages. We can identify gaps in the record and discuss safe ways to document events without putting relatives at risk.',
-    ['Arrival dates, hearing notices and prior filings','A private chronology of events','Any records you already have and can safely share'],
-    'Who hears an asylum application?','USCIS handles many affirmative applications. In removal proceedings, an immigration judge generally considers a defensive claim. Exceptions apply, so bring every notice to the consultation.',
-    'asylum protection victims','removal-defense immigration-court','immigration'),
-  topic('visas','immigration-appeals','Immigration Appeals & Motions','Review of an adverse decision, new evidence or a legal error.',
-    'The last page of a decision can matter as much as the first. It may identify the reviewing body, what you can file and the time allowed.',
-    'Appeal, reopen or reconsider?',
-    'An appeal asks a higher body to review a decision. The Board of Immigration Appeals reviews many immigration judge decisions. A motion to reopen generally presents material new facts supported by evidence. A motion to reconsider points to errors in applying law or policy to the existing record. USCIS decisions can have different review procedures.',
-    'Where we look for an error',
-    'Our first task is to read the decision alongside what was actually filed. We can identify an overlooked exhibit, locate a disputed finding and discuss which issue a reviewing body has authority to address.',
-    ['All pages of the decision and proof of delivery','Original applications, exhibits and hearing records','New documents and when they became available'],
-    'Does filing more papers stop removal?','Do not assume it does. The effect depends on the decision and filing. A separate request for a stay may be needed. Tell counsel immediately if removal is scheduled.',
-    'appeal reopen reconsider stays','stays-of-removal federal-agency-review'),
+import {immigrationTopics} from './immigration-topics.mjs'
+import {courtTopics} from './court-topics.mjs'
 
-  topic('defense','removal-defense','Deportation & Removal Defense','Removal proceedings, charges and possible defenses.',
-    'A Notice to Appear describes the government’s allegations. The first thing to check is whether the dates, entry history and legal charges match your records.',
-    'Read the charge in context',
-    'In removal proceedings, the immigration court considers whether a person is removable and whether any relief or protection is available. A Notice to Appear, often called an NTA, can be followed by a separate hearing notice. An older petition, a prior court order or time spent outside the country can change the legal questions in front of the judge.',
-    'How we assess your defense',
-    'At the Law Office of Stanislav Ladnik, we can go through the allegations line by line, compare them with your entry documents and discuss how a family petition or protection claim may affect your defense.',
-    ['Notice to Appear and all hearing notices','Prior orders, petitions and immigration decisions','Entry records and important family dates'],
-    'What if the notice has no hearing date?','A separate notice may follow. Check your case with the court and keep your address current with the proper authorities. Do not wait for a consultation to address an upcoming hearing.',
-    'nta master','master-calendar-hearings immigration-court stays-of-removal'),
-  topic('defense','immigration-court','Immigration Court Representation','Evidence, testimony and individual hearings before a judge.',
-    'At an individual hearing, the judge may hear testimony and consider records about your case. Preparation starts with what the judge needs to decide.',
-    'Preparing for a hearing on the merits',
-    'An individual calendar hearing is often called a merits hearing. The parties may present witnesses, question testimony and address documents. A filing deadline can come well before the hearing. Records in a separate bond case generally need to be submitted again if you want the court to consider them in the removal case.',
-    'Preparing witnesses and exhibits',
-    'Our Brooklyn team can organize exhibits around the issues in dispute. We work through the sequence of events with you and identify which facts a witness saw firsthand. If interpretation is needed, we can raise that with the court.',
-    ['The latest scheduling order and court notices','Copies of statements and exhibits already submitted','Witness names and preferred language or dialect'],
-    'Can I bring my own lawyer?','You generally have the right to representation at your own expense in immigration proceedings. Confirm who has entered an appearance for your particular hearing.',
-    'merits counsel','master-calendar-hearings removal-defense immigration-appeals'),
-  topic('defense','master-calendar-hearings','Master Calendar Hearings','Your first court appearance and upcoming deadlines.',
-    'A master calendar hearing can be brief. The answers given and dates set during those few minutes may shape the rest of your immigration case.',
-    'What the judge may ask',
-    'The court can confirm your identity, address, preferred language and representation. The judge may ask for responses to the factual allegations and legal charges in the Notice to Appear. The parties may discuss potential applications, filing deadlines and a future individual hearing. Some cases have several master calendar hearings.',
-    'Before and after your first hearing',
-    'Stanislav Ladnik can compare the hearing notice with your charging papers before you appear, explain the questions you may hear and identify issues that call for more records. Afterward, we can turn the court’s directions into a list of dates and documents.',
-    ['Every hearing notice, including any online access instructions','Your Notice to Appear and A-number','Your current mailing address and contact details'],
-    'Does asking for a different date excuse my appearance?','A request alone does not change the scheduled hearing. Follow the court’s instructions unless it confirms a change or excuses your appearance.',
-    'master nta','immigration-court removal-defense'),
-  topic('defense','immigration-bond','Immigration Bond Hearings','Whether an immigration judge can review custody or bond.',
-    'When someone is detained, family members often ask how much bond will cost. First, we need to know whether a judge can consider bond in this case.',
-    'Who can review custody?',
-    'Immigration bond proceedings are separate from the case about whether someone may remain in the country. Some people are subject to mandatory detention or other limits on a judge’s authority. Where a judge can review release, the court may examine safety concerns, the likelihood of appearing and the person’s circumstances.',
-    'Putting a release plan together',
-    'The office helps families assemble a realistic release plan. A letter from the person offering housing, proof of an address and records of earlier court appearances may help answer specific concerns. We also review any custody decision already issued.',
-    ['Custody notice and any bond decision','Facility name, A-number and transfer information','Proposed address and contact details for a sponsor'],
-    'Will the judge automatically see documents from the removal case?','The records are separate. Discuss which materials should be submitted for the bond hearing itself.',
-    'bond custody','ice-release prolonged-detention habeas-corpus'),
-  topic('defense','ice-release','Release from ICE Custody','Custody requests, potential parole and release plans.',
-    'A detained relative may be moved before the family receives paperwork. A full name, date of birth, A-number and last known facility can help start the inquiry.',
-    'Identify the agency and the custody decision',
-    'The authority for detention matters. Depending on the circumstances, the question may concern a request to immigration officials, a bond hearing or custody review after a removal order. Certain parole decisions involve individual consideration of urgent humanitarian reasons or significant public benefit. A family emergency alone does not ensure release.',
-    'What your family can do from home',
-    'We can help the family gather medical documentation, sponsor details and a plan for transportation and follow-up care. The initial review also looks for an outstanding removal order or a separate deadline that needs attention.',
-    ['Facility and most recent communication from ICE','Custody decisions and court orders','Sponsor contact details and relevant medical records'],
-    'Is a release request the same as a stay of removal?','They address separate issues. One concerns physical custody. A stay concerns whether removal may go forward. A person may need advice on both.',
-    'parole custody detention','immigration-bond stays-of-removal habeas-corpus','documents'),
-  topic('defense','stays-of-removal','Stays of Removal','Urgent requests to temporarily pause enforcement of an order.',
-    'If you have received a reporting date or learned that removal may be imminent, tell the office the exact date and time at the start of your call.',
-    'Which authority can pause removal?',
-    'A stay can temporarily prevent enforcement of a removal order. The possible forum depends on the history of the case. It might involve ICE, an immigration judge, the Board of Immigration Appeals or a federal court. Some filings trigger an automatic stay under specific rules. In other circumstances, a separate request and an actual grant are necessary.',
-    'An urgent review of your options',
-    'Our review starts with the latest order and proof of any appeal or motion. We can reconstruct what is pending, check whether a stay is already in effect and identify evidence relevant to an urgent request.',
-    ['Final order and any appeal receipts','Reporting instructions and travel information','Prior stay requests and written decisions'],
-    'Does a stay erase the order?','No. A stay temporarily addresses enforcement. The underlying order, the end date of the stay and any conditions still matter. A consultation request does not pause removal.',
-    'stays automatic ice judicial','immigration-appeals federal-agency-review'),
-  topic('federal','habeas-corpus','Immigration Habeas Corpus','A federal petition challenging the legal basis for custody.',
-    'When the government continues to hold someone, a federal court may be able to examine the lawfulness of that custody through a habeas corpus petition.',
-    'What a petition can address',
-    'A habeas petition asks a court to examine the authority for detention. Depending on the law and the claim, the requested remedy might include release or a constitutionally adequate custody hearing. A challenge to the underlying removal order generally follows a separate review process. The person’s place of confinement and the official responsible for custody can affect where to file.',
-    'How we examine a detention record',
-    'Stanislav Ladnik can trace the detention history from intake through transfers and custody decisions. We look for the legal basis the government relies on, identify the proper court and assess whether a federal petition is available alongside agency options.',
-    ['Facility address and transfer history','Custody notices and written bond decisions','Latest immigration court and appeal papers'],
-    'What if the facility changes?','Tell counsel promptly. The location may affect the choice of federal court and the identity of the appropriate respondent. Record the date of each transfer.',
-    'habeas judicial','prolonged-detention ice-release immigration-bond'),
-  topic('federal','immigration-mandamus','Mandamus for Immigration Delays','Federal court options when an application remains undecided.',
-    'When a case has been pending for months, the strongest starting point is a record of what the agency has done and what it still needs to decide.',
-    'A duty to act and a record of delay',
-    'Mandamus is an extraordinary remedy. A federal court may consider whether an official owes the applicant a clear duty to perform a particular act. A related claim under the Administrative Procedure Act may concern agency action unlawfully withheld or unreasonably delayed. The nature of the application, the required step, prior requests and legal limits on review all matter.',
-    'Documenting your wait',
-    'We can assemble a dated record of receipts, interviews, responses and inquiries. The review also considers whether the underlying application is ready for a decision and what an adverse decision would mean for your plans.',
-    ['Receipt and most recent case status','Interview notices and responses to evidence requests','Inquiry numbers and concrete effects of the delay'],
-    'Can a lawsuit guarantee approval?','No. A request to compel a decision cannot guarantee the outcome or a specific timetable. The agency may still deny an application.',
-    'duty delay','federal-agency-review green-cards citizenship-and-naturalization','documents'),
-  topic('federal','federal-agency-review','Federal Review of Agency Decisions','Challenging a final decision or seeking review of a removal order.',
-    'A USCIS denial and a final removal order can take you to different courts. The issuing agency and the decision date are the first details to check.',
-    'Find the correct path to review',
-    'A challenge under the Administrative Procedure Act may be available for certain final agency actions where there is no adequate alternative remedy. Immigration statutes restrict judicial review of many decisions, including some discretionary matters. Review of a final removal order generally proceeds by petition in a federal court of appeals. Administrative remedies and filing deadlines require immediate attention.',
-    'Comparing the decision with your file',
-    'The Law Office of Stanislav Ladnik can compare the stated reasons with the record the agency had before it. We can discuss whether an administrative filing, a petition for review or a district court claim warrants further evaluation.',
-    ['Complete decision, including appeal instructions','Original applications and supporting evidence','Prior appeals, motions and proof of filing'],
-    'Can I add new facts to a federal petition for review?','Federal review of a removal order generally relies on the administrative record. New facts may call for a separate motion. The deadlines can run independently.',
-    'final delay judicial petition','immigration-appeals stays-of-removal immigration-mandamus'),
-  topic('federal','prolonged-detention','Unlawful or Prolonged Detention','Review of continuing detention and the reasons for delay.',
-    'Families often count the days since an arrest. A detention review also asks what happened during that time and whether a final removal order is in place.',
-    'Why the timeline matters',
-    'Detention during proceedings and custody after a final order are governed by different rules. In some post-order cases, evidence about whether removal is reasonably foreseeable can be important. Consular correspondence, efforts to obtain travel documents and the results of prior custody reviews may help explain why a person remains detained.',
-    'Reconstructing time in custody',
-    'We can separate the dates of hearings, transfers, appeal decisions and document requests. That chronology helps us evaluate a renewed custody request or a possible federal habeas challenge with the family.',
-    ['Arrest date and a timeline of all facilities','Removal order and any stay or appeal decisions','Travel document requests and responses from consulates'],
-    'Is release automatic after a set number of months?','No. How long someone has been detained is only part of the analysis. The governing statute, procedural history and facts of the case affect the review.',
-    'detention zad habeas','habeas-corpus ice-release immigration-bond')
+// The menu label is the client's heading. The topics beneath it belong on the page.
+const pages = [
+  {
+    "slug": "family-visas",
+    "name": "Family Reunion",
+    "short": "Family petitions, marriage-based green cards and fiancé visas.",
+    "intro": "Whether you’re bringing a parent to Brooklyn or planning a wedding with a fiancé abroad, your relationship and where you each live shape the next step.",
+    "helpTitle": "Preparing a petition for your family",
+    "help": "Stanislav Ladnik can review who can petition for your relative and which civil records you’ll need from each country. For a marriage case, we look for records that tell the story of your shared life, including periods you have had to spend apart.",
+    "bring": [
+      "Marriage, birth and prior divorce records",
+      "Your current locations and immigration history",
+      "Joint records and notices from earlier filings"
+    ],
+    "question": "What if we are engaged?",
+    "answer": "A U.S. citizen may be able to sponsor a fiancé abroad for a K-1 visa. That route generally requires marriage to the petitioner within 90 days of arrival, followed by a separate application for residence.",
+    "related": [
+      "green-cards",
+      "nonimmigrant-visas"
+    ]
+  },
+  {
+    "slug": "work-permits-travel-documents",
+    "name": "Work Authorization & Travel Documents",
+    "short": "Work permits and advance parole.",
+    "intro": "A pending case can raise two urgent questions. When can I work, and can I travel to see my family? The answers depend on different rules.",
+    "helpTitle": "What we check before you travel",
+    "help": "Our office compares the category on your card with the filing receipt and your underlying case. Before a trip, we review prior entries, any court orders and the consequences departure may have for an application that is still pending.",
+    "bring": [
+      "Front and back of any work or travel card",
+      "Application receipts and expiration dates",
+      "Travel dates and the reason for the trip"
+    ],
+    "question": "Does advance parole guarantee entry?",
+    "answer": "No. Border officials make a decision when you return. Get advice before leaving, especially if you have an old order or a history of time without lawful status.",
+    "related": [
+      "green-cards",
+      "asylum"
+    ]
+  },
+  {
+    "slug": "green-cards",
+    "name": "Green Cards & Adjustment of Status",
+    "short": "Permanent residency, renewals and removal of conditions.",
+    "intro": "You may be applying for residence for the first time, replacing a lost card or approaching the end of a two-year conditional card. Each calls for a different filing.",
+    "helpTitle": "A review of your residency records",
+    "help": "Bring the card and every receipt to the Brooklyn office. We can check the category, reconcile names and dates across filings, and discuss whether a marriage-based petition to remove conditions needs joint evidence or a waiver analysis.",
+    "bring": [
+      "Passport, entry record and any green card",
+      "Petition and adjustment receipts",
+      "Evidence of shared life if residence was based on marriage"
+    ],
+    "question": "Can I renew my two-year marriage card with Form I-90?",
+    "answer": "Removal of conditions generally requires Form I-751. Timing and exceptions depend on the filing basis. Seek advice early, including if you are separated or the card has expired.",
+    "related": [
+      "family-visas",
+      "citizenship-and-naturalization"
+    ]
+  },
+  {
+    "slug": "citizenship-and-naturalization",
+    "name": "Citizenship & Naturalization",
+    "short": "U.S. citizenship applications and naturalization interviews.",
+    "intro": "A naturalization interview often begins with ordinary details, such as past addresses and trips. A missing date can point to a larger question about eligibility.",
+    "helpTitle": "Practicing for your interview",
+    "help": "With Stanislav Ladnik, you can reconstruct trips from passport stamps and other records, then practice answering questions about the application in your own words. Bring any concern about a past arrest or inaccurate filing to the first meeting.",
+    "bring": [
+      "Resident card and old passports",
+      "Addresses, workplaces and travel dates",
+      "Court dispositions and any prior immigration decisions"
+    ],
+    "question": "What follows a successful interview?",
+    "answer": "USCIS may issue a decision or ask for additional evidence. An applicant who is approved generally becomes a citizen at the oath ceremony.",
+    "related": [
+      "green-cards",
+      "work-permits-travel-documents"
+    ]
+  },
+  {
+    "slug": "removal-defense",
+    "name": "Deportation & Removal Defense",
+    "short": "Immigration court representation and bond hearings.",
+    "intro": "A Notice to Appear describes the government’s allegations. The first thing to check is whether the dates, entry history and legal charges match your records.",
+    "helpTitle": "How we assess your defense",
+    "help": "At the Law Office of Stanislav Ladnik, we can go through the allegations line by line, compare them with your entry documents and discuss how a family petition or protection claim may affect your defense.",
+    "bring": [
+      "Notice to Appear and all hearing notices",
+      "Prior orders, petitions and immigration decisions",
+      "Entry records and important family dates"
+    ],
+    "question": "What if the notice has no hearing date?",
+    "answer": "A separate notice may follow. Check your case with the court and keep your address current with the proper authorities. Do not wait for a consultation to address an upcoming hearing.",
+    "related": [
+      "immigration-detention-defense",
+      "immigration-appeals"
+    ]
+  },
+  {
+    "slug": "nonimmigrant-visas",
+    "name": "Nonimmigrant Visas",
+    "short": "Tourist, student, business and investor visas.",
+    "intro": "What will you actually do in the United States? A business meeting, a semester in school and managing an investment can require very different visa categories.",
+    "helpTitle": "How we review your travel plans",
+    "help": "We work through the proposed itinerary with you. A school’s start date, a contract describing your role or a business plan can reveal a mismatch before it becomes an interview problem.",
+    "bring": [
+      "Passport and prior visa or refusal records",
+      "School, meeting or investment documents",
+      "Most recent I-94 record if you are here"
+    ],
+    "question": "Which date tells me how long I can stay?",
+    "answer": "Check your admission record and any later status decision. An I-94 may show a date or a duration-of-status notation. The visa stamp alone cannot answer this question.",
+    "related": [
+      "work-permits-travel-documents",
+      "family-visas"
+    ]
+  },
+  {
+    "slug": "immigration-appeals",
+    "name": "Immigration Appeals & Motions",
+    "short": "Appeals, motions to reopen and motions to reconsider.",
+    "intro": "The last page of a decision can matter as much as the first. It may identify the reviewing body, what you can file and the time allowed.",
+    "helpTitle": "Where we look for an error",
+    "help": "Our first task is to read the decision alongside what was actually filed. We can identify an overlooked exhibit, locate a disputed finding and discuss which issue a reviewing body has authority to address.",
+    "bring": [
+      "All pages of the decision and proof of delivery",
+      "Original applications, exhibits and hearing records",
+      "New documents and when they became available"
+    ],
+    "question": "Does filing more papers stop removal?",
+    "answer": "Do not assume it does. The effect depends on the decision and filing. A separate request for a stay may be needed. Tell counsel immediately if removal is scheduled.",
+    "related": [
+      "immigration-detention-defense",
+      "federal"
+    ]
+  },
+  {
+    "slug": "asylum",
+    "name": "Asylum & Humanitarian Relief",
+    "short": "Asylum and humanitarian protection.",
+    "intro": "If returning home feels dangerous, begin with a private conversation about what happened, who was involved and what you believe would happen if you returned.",
+    "helpTitle": "Telling your story safely",
+    "help": "You can start with a timeline in the language you know best. Stanislav Ladnik speaks Russian and Ukrainian, among other languages. We can identify gaps in the record and discuss safe ways to document events without putting relatives at risk.",
+    "bring": [
+      "Arrival dates, hearing notices and prior filings",
+      "A private chronology of events",
+      "Any records you already have and can safely share"
+    ],
+    "question": "Who hears an asylum application?",
+    "answer": "USCIS handles many affirmative applications. In removal proceedings, an immigration judge generally considers a defensive claim. Exceptions apply, so bring every notice to the consultation.",
+    "related": [
+      "removal-defense",
+      "immigration-detention-defense"
+    ]
+  },
+  {
+    "slug": "immigration-detention-defense",
+    "name": "Deportation, Removal & Immigration Detention Defense",
+    "short": "Removal proceedings, detention, release and stays of removal.",
+    "intro": "When a relative is detained, the family may be dealing with two separate questions. Who can decide whether the person goes home, and what happens next in immigration court?",
+    "helpTitle": "How our office can help your family",
+    "help": "Tell us where your relative is being held and when they last heard from the court. Stanislav Ladnik can review the custody papers alongside the hearing schedule, identify who has authority to act and explain what the family can gather first.",
+    "bring": [
+      "Full name and A-number, if known",
+      "Current facility and date of detention",
+      "Custody notices, court papers and any removal order"
+    ],
+    "question": "What if I only have part of the paperwork?",
+    "answer": "Start with the most recent notice or a clear photo of it. Tell us immediately about a scheduled removal, an upcoming hearing or an urgent medical concern.",
+    "related": [
+      "removal-defense",
+      "immigration-appeals"
+    ]
+  }
 ]
+export const federal = {
+  "name": "Federal Immigration Litigation",
+  "title": "Federal Immigration Litigation in New York",
+  "image": "courthouse",
+  "icon": "bank",
+  "description": "Explore federal court options in New York for immigration delays, agency decisions and detention. Speak with Stanislav Ladnik in Brooklyn.",
+  "intro": "A case can stall for months, end in a denial, or leave someone in custody. Each problem raises a different question about what a federal judge can do.",
+  "heading": "What has happened in your case?",
+  "note": "Bring the full decision, the envelope it came in and any appeal or custody records. Our office can identify the agency involved, examine the court’s authority and flag dates that need immediate attention.",
+  sections:courtTopics.federal,
+  helpTitle:'Review a possible federal case',
+  help:'A delayed application, a denial and a detention order each call for different records. Our office can identify the decision or overdue action at issue and check whether a court can hear your request. Bring any deadlines to our attention when you call.',
+  bring:['Receipt numbers and a dated case history','Notices, denials or custody decisions','Agency inquiries and responses'],
+  question:'Does going to federal court stop another deadline?',
+  answer:'Do not assume so. A filing in one court may leave another deadline or a removal order in effect. Share the dates from every notice with your lawyer.',
+  related:['immigration-appeals','immigration-detention-defense']
+}
+const images={'family-visas':'reunion','work-permits-travel-documents':'documents','citizenship-and-naturalization':'citizen'}
+export const immigrationServices=pages.map(p=>({
+  ...p,group:'immigration',image:images[p.slug],title:p.slug==='family-visas'?'Family Reunion and Immigration in Brooklyn':p.name,
+  description:p.intro,sections:p.slug==='immigration-detention-defense'?courtTopics.detention:immigrationTopics[p.slug]
+}))
+// Keep existing bookmarks usable after folding former individual pages into their parent topics.
+export const formerRoutes=Object.fromEntries([
+  ...courtTopics.detention.filter(s=>!['removal-defense','habeas-corpus'].includes(s.slug)).map(s=>[s.slug,'immigration-detention-defense']),
+  ...courtTopics.federal.map(s=>[s.slug,'federal'])
+])
+const blogSources={
+  "nta": [
+    "Understanding a Notice to Appear",
+    "https://www.justice.gov/eoir/notice-appear"
+  ],
+  "master": [
+    "Master calendar hearings",
+    "https://www.justice.gov/eoir/policy-manual-eoir/part-II/icpm/chapter-3-14"
+  ],
+  "renewal": [
+    "Renewing or replacing a card",
+    "https://www.usa.gov/renew-green-card"
+  ],
+  "green": [
+    "Adjustment of status",
+    "https://www.usa.gov/adjustment-of-status"
+  ],
+  "duty": [
+    "Federal mandamus statute",
+    "https://uscode.house.gov/us/usc/t28/s1361/"
+  ],
+  "delay": [
+    "Scope of judicial review",
+    "https://uscode.house.gov/us/usc/t5/s706/"
+  ]
+}
+export const reference=keys=>keys.split(' ').map(k=>blogSources[k])
