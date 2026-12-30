@@ -493,11 +493,15 @@ html:has(body:is([data-scheme=A],[data-scheme=C])) {scroll-padding-top:calc(var(
   .drop-panel .text-link {margin-top:20px;border-top:1px solid var(--line);padding-top:15px;width:100%}
   .subgroup>a:not(.group-link) {font-size:.94rem}
   .preview {z-index:8}
-  [data-scheme=C] :is(.nav-contact,.nav-locations) {display:none}
+  /* Keep the full seal and wordmark in the space reserved before the first menu. */
+  [data-scheme=C] .site-header .brand,
+  [data-scheme=C] .site-header .brand>* {flex:none}
+  [data-scheme=C] .head-inner {container:portrait-header / inline-size;column-gap:20px;flex-wrap:wrap;row-gap:0}
+  [data-scheme=C] :is(.nav-contact,.nav-locations,.nav-blog) {display:none}
   [data-scheme=C] .head-contact .call span {display:none}
 }
 @media(min-width:1080px) and (max-width:1350px) {
-  .head-contact .call span,body[data-scheme=C] .nav-blog {display:none}
+  .head-contact .call span {display:none}
   body:is([data-scheme=B],[data-scheme=D]) .nav-locations {display:none}
   .head-inner {gap:10px;width:95%}
   #primary {font-size:.9rem;gap:14px}
@@ -638,9 +642,6 @@ html:has(body:is([data-scheme=A],[data-scheme=C])) {scroll-padding-top:calc(var(
 .nav-drop>summary {gap:5px}
 @media(min-width:1080px) and (max-width:1240px) {
   body:is([data-scheme=B],[data-scheme=D]) .nav-contact {display:none}
-  [data-scheme=C] #primary {gap:11px;font-size:.86rem}
-  [data-scheme=C] .site-header .wordmark {font-size:1.35rem}
-  [data-scheme=C] .head-contact .gold-button {padding-inline:11px;font-size:.83rem}
 }
 @media(min-width:1351px) and (max-width:1500px) {
   .head-inner {width:95%;gap:12px}
@@ -648,7 +649,25 @@ html:has(body:is([data-scheme=A],[data-scheme=C])) {scroll-padding-top:calc(var(
   body:is([data-scheme=B],[data-scheme=D]) .head-contact .call span {display:none}
 }
 @media(min-width:1540px) {
+  [data-scheme=C] .head-inner {width:min(95%,1512px)}
+}
+/* Scale the desktop menu to the room available at the reader’s text size. */
+@container portrait-header (min-width:90em) {
+  #primary {gap:18px}
   [data-scheme=C] :is(.nav-contact,.nav-locations) {display:block}
+}
+@container portrait-header (min-width:78em) {
+  [data-scheme=C] .nav-blog {display:block}
+}
+@container portrait-header (max-width:73.5em) {
+  #primary {gap:11px;font-size:.86rem}
+  .site-header .wordmark {font-size:1.35rem}
+  .head-contact .gold-button {padding-inline:11px;font-size:.83rem}
+}
+@container portrait-header (width < 64em) {
+  #primary {order:3;flex-basis:100%;justify-content:center;flex-wrap:wrap}
+  #primary>a,.nav-drop>summary {padding-block:8px}
+  .head-inner .brand {padding-top:8px}
 }
 @media(max-width:720px) {
   #primary .drop-columns .group-link {font-size:.99rem}
