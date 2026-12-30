@@ -29,9 +29,14 @@
       location.replace(document.querySelector('#ab [data-choice]')?.href || '../index.html')
       return
     }
-    // Strip saved options from shared links too, including links with only a fragment.
-    host.history.replaceState(null, '', base)
-    host.history.scrollRestoration = 'manual'
-    host.location.reload()
+    // Navigate from nested pages so their relative assets keep their original base.
+    if (host.location.pathname !== base) {
+      host.location.replace(base)
+    } else {
+      // A fragment-only change would otherwise keep the current document.
+      host.history.replaceState(null, '', base)
+      host.history.scrollRestoration = 'manual'
+      host.location.reload()
+    }
   })
 }
