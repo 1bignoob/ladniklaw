@@ -24,7 +24,7 @@ const chosen = Object.fromEntries(Object.keys(profiles).map(key=>[key,profiles[k
 const design = id => designs.find(b=>b.dataset.design===id)
 const view = id => views.find(b=>b.dataset.view===id)
 let mode, primary, secondary, typing, anchor
-let zoom = 0
+let zoom = 0, rotated = false
 let tourView = ''
 const replayRequested = new URLSearchParams(location.search).get('tour')==='1'
 
@@ -42,6 +42,7 @@ function readLocation() {
     const key = params.get(kind===target?'size':kind)
     chosen[kind] = list.find(p=>p[0]===key) || list[0]
   }
+  rotated=params.get('rotate')==='1'
   typing = (params.get('typing') || saved) === 'on'
   anchor = location.hash==='#stanislav-ladnik' && !page.value ? location.hash : ''
   zoom=0
@@ -66,6 +67,7 @@ function viewerURL() {
   for (const [kind, profile] of Object.entries(chosen)) {
     if (profile!==profiles[kind][0]) url.searchParams.set(kind===target?'size':kind,profile[0])
   }
+  if (rotated) url.searchParams.set('rotate','1')
   if (page.value) url.searchParams.set('page',page.value)
   url.searchParams.set('typing',typing?'on':'off')
   url.hash = anchor
@@ -76,6 +78,7 @@ function viewerURL() {
 function connect(frame) {
   const doc = frame.contentDocument
   if (!doc) return
+  if (frame===screens[0].querySelector('iframe'))editor.attach(frame)
   for (const a of doc.links) {
     const dest = new URL(a.href)
     if (!['http:','https:','file:'].includes(dest.protocol)) continue
@@ -127,23 +130,27 @@ function goTo(value) {
 
 // Retain the live document when changing only the screen size.
 function showScreen(pane,kind,id) {
-  const [,name,width,height] = chosen[kind]
+  const [,name,w,h] = chosen[kind]
+  const [width,height] = screenDimensions(kind,w,h)
   const shell = pane.querySelector('.device')
-  const label = name+' · '+id
+  const label = name+(kind==='mobile' && rotated && !tourView?' landscape':'')+' · '+id
   pane.hidden=false
   pane.dataset.kind=kind
   pane.querySelector('.caption').textContent=label
   const src = urlFor(id).href
+  const first=pane===screens[0]
+  const animate=typing&&(!first||$('#edit-panel').hidden)
   let frame = shell.querySelector('iframe')
   if (!frame || frame.src!==src || frame.dataset.previewDesign!==id) {
+    if(first)editor.loading()
     frame=document.createElement('iframe')
     frame.dataset.previewDesign=id
-    frame.dataset.typing=typing?'on':'off'
+    frame.dataset.typing=animate?'on':'off'
     frame.src=src
     shell.replaceChildren(frame)
     connectWhenReady(frame)
-  } else if (frame.dataset.typing!==(typing?'on':'off')) {
-    frame.dataset.typing=typing?'on':'off'
+  } else if (frame.dataset.typing!==(animate?'on':'off')) {
+    frame.dataset.typing=animate?'on':'off'
     frame.contentWindow.dispatchEvent(new Event('preview-typing'))
   }
   frame.title=label+' — '+page.selectedOptions[0].textContent
@@ -167,6 +174,9 @@ function scaleScreens() {
   $('#in').disabled=zoom>=7
   $('#out').disabled=zoom<=-1
 }
+function screenDimensions(device,w,h){
+  return rotated && device==='mobile' && !tourView ? [h,w] : [w,h]
+}
 function deviceOptions(device,otherId) {
   const pair=device==='compare'
   $('#size-label').textContent=pair?'Compare with':'Screen size'
@@ -177,17 +187,19 @@ function deviceOptions(device,otherId) {
     size.replaceChildren(new Option('Desktop + mobile',''),...other)
     size.value=otherId
   } else {
-    size.replaceChildren(...profiles[device].map(([key,label,w,h])=>new Option(label+' · '+w+' × '+h,key)))
+    size.replaceChildren(...profiles[device].map(([key,label,w,h])=>new Option(label+' · '+screenDimensions(device,w,h).join(' × '),key)))
     size.value=chosen[device][0]
     const [,name,width,height]=chosen[device]
     size.parentElement.dataset.device=name
-    size.parentElement.dataset.resolution=width+' × '+height
+    size.parentElement.dataset.resolution=screenDimensions(device,width,height).join(' × ')
   }
-  size.title=size.selectedOptions[0].textContent
 }
 // A tour can demonstrate each device without changing the saved settings or share link.
 function displayDevices() {
   const device=tourView||mode
+  $('#rotate').hidden=!['mobile','compare'].includes(device)
+  $('#rotate').setAttribute('aria-pressed',String(rotated&&!tourView))
+  stage.classList.toggle('rotated',rotated&&!tourView)
   const otherId=tourView?'':secondary
   views.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===device)))
   deviceOptions(device,otherId)
@@ -273,6 +285,7 @@ $('#typing').onclick=()=>{
   } catch {}
   render()
 }
+$('#rotate').onclick=()=>{rotated=!rotated;zoom=0;render()}
 $('#in').onclick=()=>{zoom++;scaleScreens()}
 $('#out').onclick=()=>{zoom--;scaleScreens()}
 $('#fit').onclick=()=>{zoom=0;scaleScreens()}
@@ -283,6 +296,12 @@ window.addEventListener('storage',e=>{
 const resize = new ResizeObserver(scaleScreens)
 screens.forEach(pane=>resize.observe(pane.querySelector('.canvas')))
 window.addEventListener('resize',scaleScreens)
+const editor=window.previewEditor({
+  frame:()=>screens[0].querySelector('iframe'),
+  scope:()=>({design:primary,page:page.value||'home',title:page.selectedOptions[0].textContent}),
+  base:document.body.dataset.base,
+  refresh:()=>{screens[0].querySelector('iframe')?.remove();displayDevices()}
+})
 readLocation()
 render()
 if (window.setupPreviewTour) window.setupPreviewTour({

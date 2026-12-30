@@ -3,7 +3,7 @@ const nav = document.querySelector('#primary')
 const toggle = document.querySelector('.menu-toggle')
 const chooser = document.querySelector('#ab')
 const framed = document.documentElement.classList.contains('framed')
-const panels = Array.from(document.querySelectorAll('.nav-drop'))
+let panels = Array.from(document.querySelectorAll('.nav-drop'))
 const mobile = matchMedia('(max-width: 1079px)')
 const closePanels = except => panels.forEach(panel => {
   if (panel !== except) panel.open = false
@@ -40,6 +40,33 @@ document.addEventListener('keydown', event => {
 })
 document.documentElement.classList.add('js')
 
+// Shared pages keep their static links. Only their grouping changes with the selected mockup.
+function groupNavigation(id) {
+  if(!nav.dataset.menus || nav.dataset.grouped===id) return
+  const menu=JSON.parse(nav.dataset.menus)[id]
+  const groups=Object.fromEntries([...nav.querySelectorAll('[data-group]')].map(el=>[el.dataset.group,el]))
+  const shell=nav.querySelector('.practices').cloneNode(true)
+  shell.querySelector('.drop-columns').replaceChildren()
+  nav.querySelectorAll('.practices').forEach(el=>el.remove())
+  const before=nav.firstElementChild
+  for(const [name,keys,merged] of menu) {
+    const drop=shell.cloneNode(true)
+    drop.open=false
+    drop.querySelector('summary span').textContent=name
+    const box=drop.querySelector('.drop-columns')
+    for(const k of keys.split(' ')){
+      const group=groups[k]
+      if(k==='visas')group.querySelector('.group-link').textContent=merged||group.dataset.heading
+      box.append(group)
+    }
+    box.dataset.count=box.childElementCount
+    nav.insertBefore(drop,before)
+  }
+  nav.dataset.grouped=id
+  panels=Array.from(nav.querySelectorAll('.practices'))
+}
+
+
 // Remember the selected homepage for this tab and project. No analytics or cookies.
 function setVersion() {
   if (!chooser) return
@@ -51,6 +78,8 @@ function setVersion() {
     if (!id) id=sessionStorage.getItem(key)
   } catch { /* Storage can be disabled by the browser. */ }
   const active=options.find(a=>a.dataset.choice===id)||options[0]
+  body.scheme=active.dataset.choice
+  groupNavigation(body.scheme)
   if (!framed) {
     try { sessionStorage.setItem(key,active.dataset.choice) } catch {}
     chooser.querySelectorAll('[data-device]').forEach(link=>{
@@ -75,8 +104,37 @@ if (location.protocol==='file:') {
     if (a.protocol==='file:') a.href+='index.html'
   })
 }
+// A and B use the same regular links in desktop columns and native phone submenus.
+function phoneBranches() {
+  for(const box of nav.querySelectorAll('.drop-columns')) {
+    if(Number(box.dataset.count)<3)continue
+    const groups=[...box.querySelectorAll('[data-group]')]
+    const nested=box.querySelector('.nav-branch')
+    if(!mobile.matches) {
+      if(nested)box.replaceChildren(...groups)
+      continue
+    }
+    if(nested)continue
+    const branches=[]
+    for(const group of groups){
+      if(group.dataset.group==='defense') {
+        branches[0].append(group)
+        continue
+      }
+      const branch=document.createElement('details')
+      branch.className='nav-branch'
+      const title=document.createElement('summary')
+      title.textContent=group.querySelector('.group-link').textContent
+      branch.append(title,group)
+      branches.push(branch)
+    }
+    box.replaceChildren(...branches)
+  }
+}
 setVersion()
-window.addEventListener('pageshow', () => { closePanels(); showNav(false); setVersion() })
+phoneBranches()
+mobile.addEventListener('change',phoneBranches)
+window.addEventListener('pageshow', () => { closePanels(); showNav(false); setVersion(); phoneBranches() })
 
 // An opt-in preview shared by all homepages. The original HTML stays readable without JS.
 function setupTypewriter(button) {
@@ -84,7 +142,7 @@ function setupTypewriter(button) {
   const line = document.querySelector('.hero h1 em')
   const heading = line?.closest('h1')
   const label = heading?.textContent
-  const phrases = [line?.textContent, 'on your side.', 'fighting for you.', 'every step of the way.']
+  const phrases = JSON.parse(line?.dataset.phrases || '[]')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const enabled = () => button.getAttribute('aria-pressed') === 'true'
   let timer

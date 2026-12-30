@@ -1,3 +1,5 @@
+import {pathways,federal} from './immigration.mjs'
+import {articles} from './articles.mjs'
 import {mkdirSync,writeFileSync,cpSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {basename, join, resolve, dirname} from 'node:path'
@@ -29,7 +31,7 @@ const full = path=>new URL(path,base).href
 const address = `${firm.street}, ${firm.city}, ${firm.state} ${firm.zip}`
 const tel = `tel:${firm.tel}`
 const mail = `mailto:${firm.email}`
-const groupList = Object.entries(groups)
+const groupList = ['immigration','federal','injury'].map(k=>[k,groups[k]])
 const items = key=>services.filter(s=>s.group===key)
 const files = []
 function write(path,contents) {
@@ -44,7 +46,7 @@ if (out!==project) cpSync(join(project,'assets'),join(out,'assets'),{
 let route='', root='./'
 const link=path=>root+path
 // Keep the CSS and script in sync with newly published HTML on a cached Pages site.
-const revisions = new Map(['site.css','site.js','preview-ui.css','preview-ui.js','preview-qr.js','preview-tour.css','preview-tour.js'].map(name=>[
+const revisions = new Map(['site.css','site.js','preview-ui.css','preview-ui.js','preview-qr.js','preview-tour.css','preview-tour.js','preview-edit.js','preview-edit.css'].map(name=>[
   name, createHash('sha256').update(readFileSync(join(project,'assets',name))).digest('hex').slice(0,10)
 ]))
 const asset=name=>link('assets/'+name)+(revisions.has(name)?'?v='+revisions.get(name):'')
@@ -54,28 +56,43 @@ const external=([label,url])=>`<a class="resource" href="${esc(url)}">${esc(labe
 const more=(path,label)=>`<a class="text-link" href="${link(path)}">${esc(label)} ${icon('arrow')}</a>`
 const cta=(label='Free Consultation')=>`<a class="gold-button" href="${link(navPages.contact)}">${label}${icon('upRight')}</a>`
 const logo=cls=>`<img class="${cls}" width="388" height="387" src="${asset('sl-logo.webp')}" alt="">`
-const brand=(big=false)=>homeLink(`${big?'':logo('seal')}<span class="wordmark">Ladnik Law Group<small>Injury &amp; Immigration Attorneys</small></span>`,'brand')
+const brand=()=>homeLink(`${logo('seal')}<span class="wordmark"><small>Law Office of</small>Stanislav Ladnik <i>PC</i></span><span class="wordmark group-mark">Stanislav Ladnik <i>Law Group</i></span>`,'brand')
 function scene(name,cls='scene',priority=false) {
   const bridge=name==='brooklyn-bridge'
-  const sizes=cls==='card-photo'?'(max-width: 720px) 42vw, (max-width: 1440px) 21vw, 290px':bridge?'100vw':'(max-width: 720px) 100vw, 70vw'
-  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${bridge?1120:740}w, ${asset(name+'.webp')} ${bridge?1921:1320}w" sizes="${sizes}" alt="" width="${bridge?1921:1320}" height="${bridge?819:660}" ${priority?'fetchpriority="high"':'loading="eager"'}>`
+  const sizes=bridge?'100vw':'(max-width: 720px) 100vw, 70vw'
+  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${bridge?1120:740}w, ${asset(name+'.webp')} ${bridge?1921:1320}w" sizes="${sizes}" alt="" width="${bridge?1921:1320}" height="${bridge?819:660}" ${priority?'fetchpriority="high"':'loading="lazy"'}>`
 }
 const kicker=t=>`<p class="kicker">${esc(t)}</p>`
-const menuGroup=([key,g])=>`<div>${navLink(area(key),g.name,'group-link')}${list(items(key),s=>navLink(area(s.slug),s.name))}</div>`
-function header(large){
+const menuColumns={...pathways,injury:'Personal Injury'}
+const menuRoutes={visas:'immigration',defense:'removal-defense',federal:'federal',injury:'injury'}
+const sectionItems=key=>services.filter(s=>(s.section||s.group)===key)
+const serviceBySlug=slug=>services.find(s=>s.slug===slug)
+function menuGroup(key,merged) {
+  const links=sectionItems(key).filter(s=>s.slug!==menuRoutes[key]).map(s=>navLink(area(s.slug),s.name))
+  if(key==='defense')links.push(navLink(area('habeas-corpus'),'Federal habeas petitions'))
+  const name=key==='visas'&&merged ? merged : menuColumns[key]
+  return `<div class="subgroup" data-group="${key}" data-heading="${esc(menuColumns[key])}">
+    ${navLink(area(menuRoutes[key]),name,'group-link')}
+    ${links.join('')}
+  </div>`
+}
+function menu(label,keys,merged) {
+  const columns=keys.split(' ')
+  return `<details class="nav-drop practices"><summary><span>${label}</span>${icon('chevron')}</summary>
+    <div class="drop-panel"><div class="drop-columns" data-count="${columns.length}">${list(columns,k=>menuGroup(k,merged))}</div>
+    ${more(navPages.practices,'All practice areas')}</div></details>`
+}
+function header(d,shared){
+  const options=shared&&!publish?` data-menus="${esc(JSON.stringify(Object.fromEntries(designs.map(choice=>[choice.id,choice.menus]))))}"`:''
   return `<header class="site-header">
     <div class="wrap head-inner">
-      ${brand(large)}
+      ${brand()}
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="primary" aria-label="Open navigation">${icon('menu')}${icon('close')}</button>
-      <nav id="primary" aria-label="Main">
-        <details class="nav-drop practices"><summary>Practice Areas ${icon('chevron')}</summary>
-          <div class="drop-panel"><div class="drop-columns">${list(groupList,menuGroup)}</div>${more(navPages.practices,'All practice areas')}</div>
-        </details>
+      <nav id="primary" aria-label="Main"${options}>
+        ${list(d.menus,([label,keys,merged])=>menu(label,keys,merged))}
         ${navLink(navPages.about,'About')}
-        <details class="nav-drop"><summary>Locations ${icon('chevron')}</summary><div class="drop-panel">
-          ${list(locations,l=>navLink(city(l.slug),l.name))}${more(navPages.locations,'All locations')}
-        </div></details>
-        ${navLink(navPages.faq,'FAQs')}${navLink(navPages.contact,'Contact')}
+        ${navLink('blog/','Blog','nav-blog')}
+        ${navLink(navPages.contact,'Contact','nav-contact')}
       </nav>
       <div class="head-contact"><a href="${tel}" class="call" aria-label="Call ${firm.phone}">${icon('phone')}<span>${firm.phone}</span></a>${cta()}</div>
     </div>
@@ -91,7 +108,7 @@ function switcher(variant){
     <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="false">
       ${icon('typewriter')}<span aria-hidden="true">Typewriter</span>
     </button>
-    ${list(designs,({id,path,layout,logo})=>`<a data-choice="${id}"${profilePhoto(id)} href="${link(path)}" aria-label="${id} — ${layout}, ${logo.toLowerCase()} logo"${id===current.id?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${layout} · ${logo} logo</span></a>`)}
+    ${list(designs,({id,path,label,caption})=>`<a data-choice="${id}"${profilePhoto(id)} href="${link(path)}" aria-label="${id} — ${label}, ${caption}"${id===current.id?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${label} · ${caption}</span></a>`)}
     <div class="devices" role="group" aria-label="Device preview">
       <a data-device="desktop" href="${link('preview/')}?v=${current.id}${page}" aria-label="Desktop preview">${icon('desktop')}<span>Desktop preview</span></a>
       <a data-device="mobile" href="${link('mobile/')}?v=${current.id}${page}" aria-label="Mobile preview">${icon('mobile')}<span>Mobile preview</span></a>
@@ -153,23 +170,23 @@ function footer(){
       <div class="foot-top">
         <div>${brand()}<p>${esc(firm.name)}</p><div class="social">${list(Object.entries(firm.socials),([n,u])=>`<a href="${u}">${n}</a>`)}</div></div>
         <div><h2>Practice areas</h2>${list(groupList,([k,g])=>navLink(area(k),g.name))}${navLink(navPages.practices,'All services')}</div>
-        <div><h2>Our firm</h2>${navLink(navPages.about,'About us')+navLink(navPages.locations,'Locations')+navLink(navPages.faq,'FAQs')+navLink(navPages.contact,'Contact')}</div>
+        <div><h2>Our firm</h2>${navLink(navPages.about,'About us')+navLink('blog/','Blog')+navLink(navPages.locations,'Locations')+navLink(navPages.faq,'FAQs')+navLink(navPages.contact,'Contact')}</div>
         <div><h2>Brooklyn office</h2><a href="${esc(firm.directions)}">${firm.street}<br>Brooklyn, NY 11235</a><a href="${tel}">${firm.phone}</a><a href="${mail}">${firm.email}</a></div>
       </div>
       <div class="legal"><p><strong>Attorney Advertising.</strong> This site provides general information only. Ask a lawyer about your situation before relying on it. Contacting the office does not create an attorney-client relationship. Please wait until representation is confirmed before sending confidential information. Prior results do not guarantee a similar outcome.</p>
-      <p>The city, family and accident scenes are AI-generated illustrations. They do not depict clients or actual cases.</p>
+      <p>Illustrations and portrait variations are AI-assisted. They do not depict clients or actual cases.</p>
       <p>© ${new Date().getFullYear()} ${esc(firm.name)}</p></div>
     </div>
   </footer>`
 }
-function choices(buttons=false,labels='Explore practice'){
-  return `<div class="choices ${buttons?'buttons':'cards'}">${list(groupList,([key,g])=>`
+function choices(){
+  return `<div class="choices buttons">${list(['immigration','injury'],key=>`
     <a class="choice ${key}" href="${link(area(key))}">
-      <span class="choice-inner">${icon(g.icon)}<span class="choice-title">${g.name}</span>
-        <span class="choice-action">${buttons?'':labels} ${icon('arrow')}</span>
+      <span class="choice-inner">${icon(groups[key].icon)}<span class="choice-title">${groups[key].name}</span>
+        <span class="choice-action">${icon('arrow')}</span>
       </span>
-      ${buttons?'':`<span class="card-image">${scene(g.image,'card-photo')}</span>`}
-    </a>`)}</div>`
+    </a>`)}
+  </div>`
 }
 const highlights=()=>`<div class="highlights"><div class="wrap">
    ${list([['talk','Free consultations',navPages.contact],['globe','Multilingual support',navPages.about],['bank','Serving all five boroughs',navPages.locations]],([symbol,label,path])=>`<div><a href="${link(path)}">${icon(symbol)}${label}</a></div>`)}
@@ -180,30 +197,35 @@ const visit=()=>`<section class="contact-band"><div class="wrap">
   <div>${kicker('Free consultation')}<h2>Let’s talk about your case.</h2></div>
   <div><a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a>${cta('Contact us')}</div>
 </div></section>`
+const phrases=['Clear guidance. Fierce representation.','Focused on your rights. Driven by results.','Counsel you can count on.','Your advocate. Your voice. Your defense.']
 function homepage(id){
   const design=byId.get(id)
-  const big=design.logo==='Large', buttons=design.layout==='Buttons'
-  return `<section class="hero ${big?'hero-seal':''} ${buttons?'hero-buttons':''}">
-    <div class="backdrop">${scene('brooklyn-bridge','cityscape',true)}</div>
+  const face=design.logo==='face', seal=design.logo==='hero', signature=design.logo==='signature'
+  const heroSource=design.heroPortrait?portraitFile({portrait:design.heroPortrait}):portraits[id]
+  const pic=face||signature?`<img class="hero-portrait" src="${asset(heroSource)}" alt="Stanislav Ladnik" width="1024" height="1536" fetchpriority="high">`:''
+  return `<section class="hero hero-buttons ${face||seal?'hero-seal':''} ${signature?'signature':''}">
+    <div class="backdrop">${scene(signature?'courthouse':'brooklyn-bridge','cityscape',true)}</div>
     <div class="wrap hero-content">
       <div class="hero-lockup">
-        ${big?logo('large-seal'):''}
-        <div>${kicker('Serving New York City since 2015')}
-          <h1>Brooklyn lawyers <br><em>in your corner.</em></h1>
+        ${seal?logo('large-seal'):face?pic:''}
+        <div>${kicker(signature?'Brooklyn, NY  /  Immigration attorney':'Serving New York City since 2015')}
+          <h1><span class="hero-name">Stanislav Ladnik</span> <em data-phrases="${esc(JSON.stringify(phrases))}">${phrases[0]}</em></h1>
+          ${signature?'<p class="signature-copy">Help with visas, green cards and the court decisions that affect your family.</p>':''}
         </div>
       </div>
-      ${choices(buttons)}
+      ${choices()}
+      ${signature?`<div class="signature-links">${more(area('removal-defense'),'Removal defense')}${more(area('federal'),'Federal litigation')}</div><div class="signature-photo">${pic}</div>`:''}
     </div>
   </section>
   ${highlights()}
-  <section class="wrap feature section-space" id="stanislav-ladnik">
+  ${signature?`<section class="wrap signature-help section-space" id="stanislav-ladnik"><div>${kicker('Immigration in New York')}<h2>Where do you need help?</h2></div>${rows([['Bring my family together',area('family-visas')],['Get ready for immigration court',area('immigration-court')],['Find help for someone in custody',area('ice-release')],['Review a delay or denial',area('federal')]])}</section>`:`<section class="wrap feature section-space" id="stanislav-ladnik">
      <div class="portrait-wrap">${portrait(id)}</div>
      <div>${kicker('Founder & managing attorney')}<h2>Stanislav Ladnik</h2>
        <p class="lead">Talk through your case in the language you know best.</p>
        <p>Stanislav Ladnik founded his Brooklyn practice in 2015. He speaks eight languages in addition to English and is a certified New York State court interpreter in Russian and Ukrainian.</p>
        ${more(navPages.about,'Meet your attorney')}
      </div>
-  </section>
+  </section>`}
   <section class="faq-section"><div class="wrap section-space split">
     <div>${kicker('Getting started')}<h2>Common questions</h2>${more(navPages.faq,'View all FAQs')}</div>
     ${faqList(faqs.slice(0,4))}
@@ -221,20 +243,64 @@ function mast(page){
 }
 function sidebar(title='Free consultation',copy='Call our Brooklyn office to discuss your situation and arrange a time to meet.'){
   return `<aside class="sidebar"><h2>${esc(title)}</h2><p>${esc(copy)}</p>
-    <a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a>${cta('Contact the office')}
+    <a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a>${cta('Schedule a consultation')}
   </aside>`
 }
 function rows(entries){
   return `<div class="rows">${list(entries,([name,path,sub])=>`<a href="${link(path)}"><span><strong>${esc(name)}</strong>${sub?`<small>${esc(sub)}</small>`:''}</span>${icon('arrow')}</a>`)}</div>`
 }
-const serviceRows=k=>rows(items(k).map(s=>[s.name,area(s.slug),s.short]))
+const overviewQuestions=[
+  ['Can I prepare for court and apply for a green card at the same time?','Sometimes both issues need attention. Bring any petition receipts and the latest court notice so we can check who can decide each request and what deadlines apply.'],
+  ['What if a family member is in detention?','When you call, share the facility name, the person’s full name and A-number if known. Mention any imminent removal or medical concern first.'],
+  ['Can I consult the office in another language?',faqs[2][1]]
+]
+const sectionsFor=key=>Object.keys(menuRoutes).filter(s=>sectionItems(s)[0].group===key)
+const catalog=key=>list(sectionsFor(key),section=>`<section class="catalog-section"><h2>${esc(menuColumns[section])}</h2>${rows(sectionItems(section).map(s=>[s.name,area(s.slug),s.short]))}</section>`)
 function groupPage(key,g){
-  return `<div class="wrap section-space columns">
-  <section><h2>${g.heading}</h2>${serviceRows(key)}
-  <h3>${key==='injury'?'Understanding attorney fees':'Your first conversation'}</h3><p>${g.note}</p></section>
-  ${sidebar()}</div>${visit()}`
+  return `<div class="wrap section-space columns directory"><div>
+    ${catalog(key)}
+    ${key==='immigration'?`<h3>Federal court</h3>${rows([[federal.name,area('federal'),'Agency delays, federal review and detention challenges.']])}`:''}
+    <h3>${key==='injury'?'Understanding attorney fees':'Your first conversation'}</h3><p>${esc(g.note)}</p>
+    ${key==='immigration'?`<h3>Frequently asked questions</h3>${faqList(overviewQuestions)}`:''}
+  </div><div>${sidebar('Schedule a consultation','Talk through your next step with our Brooklyn office. Your first consultation is free.')}${more('blog/','Read the latest articles')}</div></div>`
 }
+const resourceList=refs=>`<div class="resources">${list(refs,external)}</div>`
+const consultation=()=>`<div class="consult-line">${cta('Schedule a consultation')}<a class="call" href="${tel}">${icon('phone')} ${firm.phone}</a></div>`
+const related=slugs=>`<nav class="related" aria-label="Related services"><h2>Related services</h2>${list(slugs,s=>more(area(s),serviceBySlug(s).name))}</nav>`
 function servicePage(s){
+  if(s.group==='injury')return injuryPage(s)
+  const reading=articles.filter(a=>a.service===s.slug)
+  return `<div class="wrap section-space columns brief">
+    <article>
+      <h2>${esc(s.heading)}</h2><p>${esc(s.body)}</p>
+      <h3>${esc(s.helpTitle)}</h3><p>${esc(s.help)}</p>${consultation()}
+      <div class="topic-question">${faqList([[s.question,s.answer]])}</div>
+      ${resourceList(s.refs)}
+    </article>
+    <div><aside class="bring"><h2>What to bring</h2>
+      <ul class="checks">${list(s.bring,item=>`<li>${icon('check')}${esc(item)}</li>`)}</ul>
+    </aside>${related(s.related)}
+    ${list(reading,a=>more('blog/'+a.slug+'/',a.title))}
+    </div>
+  </div>`
+}
+const dateOf=a=>new Date(a.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
+const dateStamp=a=>`<time datetime="${a.date}">${dateOf(a)}</time>${publish?'':' <small>Sample date</small>'}`
+function blogPage(){
+  return `<div class="wrap section-space blog-list">${list(articles,a=>`<a class="post" href="${link('blog/'+a.slug+'/')}">
+    <div class="post-art">${scene(a.image,'post-photo')}</div>
+    <div><div class="post-meta">${esc(a.category)} &nbsp; / &nbsp; ${dateStamp(a)}</div>
+    <h2>${esc(a.title)}</h2><p>${esc(a.intro)}</p><span class="text-link">Read article ${icon('arrow')}</span></div>
+  </a>`)}</div>`
+}
+function articlePage(a){
+  return `<div class="wrap columns section-space brief"><article>
+    <div class="post-meta">${esc(a.category)} &nbsp; / &nbsp; ${dateStamp(a)}</div>
+    ${list(a.sections,([h,p])=>`<h2>${esc(h)}</h2><p>${esc(p)}</p>`)}
+    ${resourceList(a.refs)}${more('blog/','All articles')}
+  </article><div>${sidebar('Discuss your case','Call the Brooklyn office to schedule a free consultation.')}${related([a.service])}</div></div>`
+}
+function injuryPage(s){
   const g=groups[s.group]
   return `<div class="wrap section-space columns">
     <article>
@@ -305,14 +371,16 @@ function contact(){
   <div class="faq-section"><section class="wrap section-space split"><h2>Before you call</h2>${faqList([faqs[1],faqs[2],faqs[5]])}</section></div>`
 }
 
-const homeTitle='Brooklyn Immigration & Personal Injury Lawyers'
-const homeDesc='Ladnik Law Group helps New Yorkers with immigration and personal injury cases. Call our Brooklyn office at (718) 362-3111 for a free consultation.'
+const homeTitle='Stanislav Ladnik | Brooklyn Immigration & Personal Injury Attorney'
+const homeDesc='Stanislav Ladnik helps New Yorkers with immigration and personal injury cases. Call our Brooklyn office at (718) 362-3111 for a free consultation.'
 const pages=[
   ...designs.filter(d=>!publish||d.id===selected).map(({id,path})=>({path:publish?'':path,variant:id,title:homeTitle,label:'Home',description:homeDesc,body:()=>homepage(id)})),
   {path:navPages.practices,label:'Practice Areas',title:'Practice Areas in Brooklyn, NY',intro:'Find help with an immigration matter or an injury claim. Choose a service to see how the office can help and what to bring to a consultation.',
-    body:()=>`<div class="wrap section-space">${choices()}<div class="practice-catalog">${list(groupList,([key,g])=>`<section><h2>${g.name}</h2>${serviceRows(key)}</section>`)}</div></div>${visit()}`},
+    body:()=>`<div class="wrap section-space">${choices()}<div class="practice-catalog">${list(groupList,([k])=>catalog(k))}</div></div>${visit()}`},
   ...groupList.map(([key,g])=>({...g,label:g.name,heading:g.name,path:area(key),parents:[['Practice Areas',navPages.practices]],body:()=>groupPage(key,g),practice:true})),
-  ...services.map(s=>({...s,label:s.name,heading:s.title,path:area(s.slug),parents:[['Practice Areas',navPages.practices],[groups[s.group].name,area(s.group)]],body:()=>servicePage(s),practice:true})),
+  ...services.map(s=>({...s,label:s.name,heading:s.group==='injury'?s.title:s.name,path:area(s.slug),parents:[['Practice Areas',navPages.practices],[groups[s.group].name,area(s.group)]],body:()=>servicePage(s),practice:true})),
+  {path:'blog/',label:'Blog',title:'New York Immigration & Injury Blog',intro:'Practical guides to immigration paperwork, court hearings and injury claims from our Brooklyn office.',body:blogPage},
+  ...articles.map(a=>({...a,post:true,label:a.title,description:a.intro,parents:[['Blog','blog/']],path:'blog/'+a.slug+'/',body:()=>articlePage(a)})),
   {path:navPages.about,label:'About',heading:'About the firm',title:'Stanislav Ladnik, Brooklyn Attorney',intro:'The Law Office of Stanislav Ladnik, P.C. represents New Yorkers in personal injury and immigration matters from its home in Sheepshead Bay, Brooklyn.',body:about},
   {path:navPages.contact,label:'Contact',heading:'Schedule a free consultation',title:'Contact Our Brooklyn Law Office',intro:'Call (718) 362-3111 to arrange a time to speak with our team. If a hearing or response deadline is coming up, mention the date when you call.',body:contact},
   {path:navPages.faq,label:'FAQs',heading:'Frequently asked questions',title:'Consultations, Languages & Legal Fees',intro:'Find out how to start a conversation with the office, what records can help and how personal injury fees work.',
@@ -324,25 +392,26 @@ const pages=[
 function schema(page,canonical,title,description) {
   const firmID=full('#office'), pageID=canonical+'#page'
   const graph=[
-    {'@type':'LegalService','@id':firmID,name:firm.name,alternateName:'Ladnik Law Group',url:full(''),logo:full('assets/sl-logo.webp'),
+    {'@type':'LegalService','@id':firmID,name:firm.name,url:full(''),logo:full('assets/sl-logo.webp'),
      image:full('assets/'+portraits[page.variant||defaultVersion]),telephone:firm.tel,email:firm.email,
      address:{'@type':'PostalAddress',streetAddress:firm.street,addressLocality:firm.city,addressRegion:firm.state,postalCode:firm.zip,addressCountry:'US'},
      areaServed:{'@type':'City',name:'New York City'},founder:{'@type':'Person',name:'Stanislav Ladnik',jobTitle:'Founder and Managing Attorney'},
      knowsLanguage:['English',...firm.languages],sameAs:[firm.socials.LinkedIn,firm.socials.Instagram,firm.socials.Facebook]},
-    {'@type':'WebSite','@id':full('#site'),url:full(''),name:'Ladnik Law Group',publisher:{'@id':firmID}},
+    {'@type':'WebSite','@id':full('#site'),url:full(''),name:firm.name,publisher:{'@id':firmID}},
     {'@type':route===navPages.contact?'ContactPage':route===navPages.about?'AboutPage':'WebPage','@id':pageID,
      name:title,url:canonical,description,inLanguage:'en-US',isPartOf:{'@id':full('#site')},about:{'@id':firmID},
      ...(!page.variant?{breadcrumb:{'@id':canonical+'#trail'}}:{})}
   ]
   if (!page.variant) graph.push({'@type':'BreadcrumbList','@id':canonical+'#trail',
     itemListElement:crumbs(page).map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:full(path)}))})
+  if (page.post) graph.push({'@type':'BlogPosting',headline:page.title,datePublished:page.date,image:full('assets/'+page.image+'.webp'),author:{'@id':firmID},publisher:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
   if (page.practice) graph.push({'@type':'Service',name:page.name,url:canonical,serviceType:page.name,description,provider:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
   return JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')
 }
 for (const p of pages){
   route=p.path
   root='../'.repeat(route.split('/').length-1)||'./'
-  const title=p.title+' | Ladnik Law'
+  const title=p.variant?p.title:p.title+' | Ladnik Law'
   const desc=p.description||p.intro
   const canonical=full(p.variant?'':route)
   const social=full('assets/'+(p.image||'brooklyn-bridge')+'.webp')
@@ -358,7 +427,7 @@ for (const p of pages){
   <link rel="canonical" href="${esc(canonical)}">
   <meta name="theme-color" content="#0b1b36">
   <link rel="icon" href="${asset('sl-logo.webp')}" type="image/webp">
-  <meta property="og:type" content="website"><meta property="og:site_name" content="Ladnik Law Group">
+  <meta property="og:type" content="${p.post?'article':'website'}"><meta property="og:site_name" content="${esc(byId.get(p.variant||defaultVersion).brand)}">
   <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(social)}">
   <meta name="twitter:card" content="summary_large_image">
@@ -368,12 +437,12 @@ for (const p of pages){
   <script type="application/ld+json">${schema(p,canonical,title,desc)}</script>
   <script defer src="${asset('site.js')}"></script>
 </head>
-<body data-version-id="${p.variant||''}" data-base="${base.pathname}">
+<body data-scheme="${p.variant||defaultVersion}" data-version-id="${p.variant||''}" data-base="${base.pathname}">
   <a class="skip" href="#main">Skip to content</a>
   ${switcher(p.variant)}
-  ${header(byId.get(p.variant)?.logo==='Large')}
+  ${header(byId.get(p.variant||defaultVersion),!p.variant)}
   <main id="main">${p.variant?'':mast(p)}${p.body()}</main>
-  ${footer()}${!publish && !route ? welcomeScript(process.argv.includes('--first-visit-preview')) : ''}
+  ${footer()}${!publish && !route ? welcomeScript() : ''}
 </body></html>`)
 }
 if (!publish) {

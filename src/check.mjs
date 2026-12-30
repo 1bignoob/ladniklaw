@@ -3,6 +3,11 @@ import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {join,resolve,relative,dirname,sep} from 'node:path'
 import assert from 'node:assert/strict'
 import {designs} from './designs.mjs'
+import {groups,services,locations} from './content.mjs'
+import {articles} from './articles.mjs'
+import {immigrationServices} from './immigration.mjs'
+const total=7+Object.keys(groups).length+services.length+locations.length+articles.length
+articles.slice(1).forEach((a,i)=>assert.equal(Date.parse(articles[i].date)-Date.parse(a.date),7*86400000))
 const dir=resolve(process.argv[2]||'.')
 const live=process.argv.includes('--production')
 function pages(d){
@@ -20,7 +25,7 @@ const homeVersion=readFileSync(join(dir,'index.html'),'utf8').match(/data-versio
 assert(homeVersion && (live || homeVersion==='A'),'Missing or incorrect default homepage')
 const viewers=['mobile','preview']
 for (const name of viewers) assert.equal(existsSync(join(dir,name,'index.html')),!live,name)
-for(const type of ['js','css']) assert.equal(existsSync(join(dir,'assets','preview-tour.'+type)),!live)
+for(const type of ['js','css']) for (const name of ['tour','edit','ui']) assert.equal(existsSync(join(dir,'assets','preview-'+name+'.'+type)),!live)
 let count=0
 for (const file of paths){
   const html=readFileSync(file,'utf8')
@@ -31,14 +36,14 @@ for (const file of paths){
     assert(!sitemap.includes('/'+route+'/</loc>'))
     assert.deepEqual([...html.matchAll(/data-design="([^"]+)"/g)].map(m=>m[1]),versions,file)
     assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]),['desktop','tablet','mobile','compare'])
-    for (const control of ['tour','tour-replay','tour-back','tour-next','tour-skip','tour-legend','tour-phone']) {
+    for (const control of ['edit','edit-panel','rotate','tour','tour-replay','tour-back','tour-next','tour-skip','tour-legend','tour-phone']) {
       assert.equal(html.split('id="'+control+'"').length,2,control)
     }
     for (const type of ['js','css']) assert(html.includes('assets/preview-tour.'+type+'?v='))
     const options=[...html.matchAll(/<option value="([^"]*)"/g)].map(m=>m[1])
     assert.equal(new Set(options).size,options.length)
     for(const target of options)assert(existsSync(join(dir,target,'index.html')),target)
-    assert.equal(options.length,20)
+    assert.equal(options.length,total)
     for(const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       assert(existsSync(resolve(dirname(file),match[1].split('?')[0])),match[1])
     }
@@ -60,7 +65,13 @@ for (const file of paths){
   if (!live) assert(html.indexOf('id="ab"') < html.indexOf('<header class="site-header"'),file)
   assert.equal((html.match(/<button [^>]*data-typewriter="[^"]+"[^>]*aria-pressed="false"/g)||[]).length,live?0:1,file)
   assert.equal(html.includes('typing-pending'),!live && (alt || !route),file)
-  if (alt||!route) assert(html.includes('<em>in your corner.</em>'),file)
+  if (alt||!route) {
+    assert(html.includes('Clear guidance. Fierce representation.'),file)
+    assert(html.includes('class="choices buttons"'),file)
+    assert(!html.includes('class="choices cards"'),file)
+    assert(html.includes('class="hero-name">Stanislav Ladnik'),file)
+    if(!live&&!route)assert(html.includes("const key='ladnik-tour:'"))
+  }
   const choices=[...html.matchAll(/data-choice="([A-Z]+)"/g)].map(match=>match[1])
   assert.deepEqual(choices,live?[]:versions,file)
   assert.deepEqual([...html.matchAll(/data-device="([^"]+)"/g)].map(m=>m[1]),live?[]:['desktop','mobile'],file)
@@ -69,10 +80,23 @@ for (const file of paths){
   const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+)<\/script>/)[1])
   const firm=schema['@graph'].find(e=>e['@type']==='LegalService')
   assert(firm,file)
+  const topic=immigrationServices.find(s=>route==='practices/'+s.slug)
+  if(topic){
+    assert(schema['@graph'].some(item=>item['@type']==='Service'&&item.name===topic.name),file)
+    assert(topic.refs.length && topic.bring.length===3 && topic.helpTitle,file)
+    assert(html.includes('class="consult-line"') && html.includes('class="topic-question"'),file)
+  }
+  const post=articles.find(a=>route==='blog/'+a.slug)
+  if(post){
+    assert(schema['@graph'].some(item=>item['@type']==='BlogPosting'&&item.datePublished===post.date),file)
+    assert.equal(html.includes('Sample date'),!live,file)
+  }
   if (!route||alt||route==='about') {
     const id=route==='about'?homeVersion:html.match(/data-version-id="([A-Z]+)"/)?.[1]
     const expected='assets/stanislav-ladnik-'+portraits[id]+'.webp'
-    const src=html.match(/<img class="portrait" src="([^"]+)"/)?.[1]
+    const version=designs.find(d=>d.id===id)
+    if(route!=='about' && version.heroPortrait)assert(html.includes('assets/stanislav-ladnik-'+version.heroPortrait+'.webp'),file)
+    const src=html.match(/<img class="portrait" src="([^"]+)"/)?.[1] || html.match(/<img class="hero-portrait" src="([^"]+)"/)?.[1]
     assert(src?.endsWith('/'+expected)&&firm.image.endsWith('/'+expected),file)
     if (route!=='about') assert(html.includes('id="stanislav-ladnik"'),file)
     else if (!live) for (const [version,name] of Object.entries(portraits)) {
@@ -96,7 +120,7 @@ for (const file of paths){
     for(const item of set.split(','))assert(existsSync(resolve(dirname(file),item.trim().split(' ')[0])),file)
   }
 }
-assert.equal(paths.length,live?20:19+designs.length+viewers.length)
-assert.equal(urls.size,20)
+assert.equal(paths.length,live?total:total-1+designs.length+viewers.length)
+assert.equal(urls.size,total)
 assert.equal(urls.size,(sitemap.match(/<loc>/g)||[]).length)
 console.log('Validated',paths.length,'pages,',urls.size,'canonical URLs and',count,'internal references.')

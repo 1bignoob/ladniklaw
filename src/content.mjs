@@ -1,3 +1,4 @@
+import {immigrationServices,federal} from './immigration.mjs'
 // Public-facing descriptions are rewritten from the firm's practice and contact pages.
 // Dates, filing fees and outcomes should never be inferred for an individual client.
 export const firm = {
@@ -14,12 +15,13 @@ export const firm = {
 }
 
 export const groups = {
+  federal,
   immigration: {
     name: 'Immigration Law', title: 'Brooklyn Immigration Lawyer', image: 'immigration', icon: 'passport',
-    description: 'Talk to a Brooklyn immigration attorney about asylum, family visas, permanent residence or U.S. citizenship. Schedule a free consultation with Ladnik Law.',
-    intro: 'Whether you’re hoping to bring a loved one to the U.S. or preparing for citizenship, start with a conversation about your family and where you are in the process.',
-    heading: 'How can we help?',
-    note: 'A letter from an agency can be hard to interpret on its own. Bring the full notice, including any dates or attachments, so we can review it together. Let us know if you already have a hearing or interview scheduled.'
+    description:'Explore family immigration, green cards, work permits, citizenship, asylum and immigration court defense with Stanislav Ladnik in Brooklyn.',
+    intro:'Whether you are bringing family together, applying for citizenship or preparing for court, start with the next decision you face. Our Brooklyn office helps individuals and families work through each step.',
+    heading:'Find help with your immigration case',
+    note:'Share your next appointment or hearing date when you call. Bring notices, receipts and any prior decisions so we can identify what needs attention first.'
   },
   injury: {
     name: 'Personal Injury', title: 'Brooklyn Personal Injury Lawyer', image: 'injury', icon: 'scales',
@@ -31,51 +33,7 @@ export const groups = {
 }
 
 export const services = [
-  {
-    group:'immigration', slug:'asylum', name:'Asylum', title:'Asylum Lawyer in Brooklyn',
-    short:'Protection for people who fear persecution in their home country.',
-    intro:'If returning home feels unsafe, you can talk with a Brooklyn attorney about what happened, what you fear and whether asylum may be an option.',
-    heading:'What the asylum process considers',
-    body:'Asylum can protect people who experienced persecution or have a well-founded fear of it because of race, religion, nationality, political opinion or membership in a particular social group. Your own account and the circumstances in your country both matter.',
-    next:'In a first conversation, we’ll ask where you are now, when you arrived and whether you have received papers from immigration court. Those details help us identify the process that may apply and any deadlines that need attention.',
-    bring:['A timeline of your travel and the events that led you to leave','Any court papers or notices from immigration authorities','Copies of earlier applications or supporting records, if you have them'],
-    question:'What if I already have a court date?', answer:'Mention the date when you call. Keep the hearing notice nearby so the office can see which court and proceeding are involved. Calling a law firm does not change a scheduled hearing.',
-    source:['U.S. Department of Justice guide to asylum','https://www.justice.gov/eoir/asylum-withholding-removal-convention-against-torture']
-  },
-  {
-    group:'immigration', slug:'family-visas', description:'Explore family-sponsored visas, petitions and consular interviews with a Brooklyn immigration lawyer. Call Ladnik Law for a free initial consultation.', name:'Family Visas', title:'Family Immigration Lawyer in Brooklyn',
-    short:'Helping relatives understand family sponsorship and immigrant visas.',
-    intro:'When your family is living in different countries, it can be hard to know where to start. We help you identify which relative may be able to file and what comes next.',
-    heading:'Which family relationship applies?',
-    body:'The U.S. distinguishes immediate relatives of citizens from family preference categories. The categories cover different relatives and have different visa availability rules. Your relationship, age, marital status and the sponsoring relative’s immigration status help identify a possible route.',
-    next:'We’ll also discuss where your relative currently lives. For a relative abroad, the conversation may include a consular interview. If your relative is already here, we can review whether applying from inside the United States is an option.',
-    bring:['Birth, adoption or marriage records showing the family relationship','Information about the sponsor’s citizenship or permanent residence','Receipt notices and any letters from a consulate or the National Visa Center'],
-    question:'Can we discuss a petition we already filed?',answer:'Yes. Bring the receipt or approval notice and the most recent correspondence. The filing date and the listed category are useful starting points for a review.',
-    source:['State Department family immigration guide','https://travel.state.gov/content/travel/en/us-visas/immigrate/family-immigration.html']
-  },
-  {
-    group:'immigration', slug:'green-cards', name:'Green Cards', title:'Green Card Lawyer in Brooklyn',
-    short:'Exploring permanent residence and how to apply from the U.S. or abroad.',
-    intro:'A green card is evidence of lawful permanent residence. We can help you sort through the options that may fit your family, employment or immigration history.',
-    heading:'Where you apply matters',
-    body:'For some people already in the United States, adjustment of status may be available. Applicants outside the country generally work through a U.S. consulate. A lawyer can help you identify the relevant eligibility category before you start gathering forms.',
-    next:'We’ll look at earlier petitions, your most recent entry and your current location. If an agency has asked for more evidence, we can review exactly which records the request covers and when a response is due.',
-    bring:['Your passport and available entry or travel records','Petition receipts, approvals or earlier immigration decisions','Any request for evidence, including every page and the response date'],
-    question:'Is a family petition the same as a green card?',answer:'A petition can establish a qualifying relationship. Permanent residence is a separate decision. We can look at your notices to explain which stage you have reached.',
-    source:['USAGov guide to adjustment of status','https://www.usa.gov/adjustment-of-status'],
-    extra:['USAGov guide to consular processing','https://www.usa.gov/green-card-consular-process']
-  },
-  {
-    group:'immigration', slug:'citizenship-and-naturalization', name:'Citizenship & Naturalization', title:'Citizenship Lawyer in Brooklyn',
-    short:'Reviewing eligibility, naturalization applications and interview preparation.',
-    intro:'If you are considering U.S. citizenship, we can review your history and help you plan for the application, interview and naturalization process.',
-    heading:'Start with your citizenship history',
-    body:'Some people have a claim to citizenship through a parent. Others may qualify to become citizens through naturalization. We’ll discuss your parents’ citizenship, how you obtained permanent residence and how much time you have spent outside the United States.',
-    next:'For a naturalization application, dates often take time to reconstruct. Reviewing trips, prior addresses and previous filings together can help resolve gaps before an interview. Bring any interview or test notice you have already received.',
-    bring:['Your permanent resident card, if you have one','Travel dates and current and expired passports','Prior applications and notices about an interview or appointment'],
-    question:'Can you help me prepare for the interview?',answer:'We can review your application with you, identify records you may need and discuss what the interview notice says about the appointment.',
-    source:['USAGov naturalization guide','https://www.usa.gov/naturalization']
-  },
+  ...immigrationServices,
   {
     group:'injury', slug:'car-accident-lawyer', description:'Injured in a Brooklyn crash? Ladnik Law can review no-fault notices, collision reports, insurance letters and missed work. Free initial consultation.', name:'Car Accidents', title:'Brooklyn Car Accident Lawyer',
     short:'Collisions involving drivers, passengers, cyclists or pedestrians.',

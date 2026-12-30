@@ -25,6 +25,8 @@ const paths = {
   globe:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4 6c4.8 2.4 11.2 2.4 16 0M4 18c4.8-2.4 11.2-2.4 16 0"/>',
   bank:'<path d="M1.5 7 12 2l10.5 5v1H1.5zM3 19h18M1.5 22h21M5 10.5V17m4.7-6.5V17m4.6-6.5V17m4.7-6.5V17"/>',
   help:'<circle cx="12" cy="12" r="9.25"/><path d="M9 9a3 3 0 0 1 6 .2c0 2-3 2-3 4.4M12 17h.01" stroke-width="2"/>',
+  rotate:'<rect x="3" y="8" width="14" height="10" rx="2" transform="rotate(-36 10 13)"/><path d="M16 3a8 8 0 0 1 5 9m-3-2 3 2 2-3M5 21l-2-3 3-2"/>',
+  pencil:'<path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1zM14 5l5 5M4 15l5 5"/>',
   plus:'<path d="M3 12h18M12 3v18"/>'
 }
 export function icon(name) {

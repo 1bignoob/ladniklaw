@@ -2,15 +2,15 @@ import {icon} from './icons.mjs'
 import {designs,portraitFile} from './designs.mjs'
 
 // The review homepage can host the same viewer without navigating the top window.
-// Only the explicit demo link is enabled unless the review build opts into first visits.
-export function welcomeScript(automatic) {
+// Explicit full-view links and in-page anchors skip the first-visit experience.
+export function welcomeScript() {
   return `
   <script>
     (() => {
       if (window!==window.top || location.hash || location.protocol==='file:') return
       const demo=location.search==='?tour=1'
       if (!demo) {
-        if (!${automatic} || location.search || location.pathname!==document.body.dataset.base) return
+        if (location.search || location.pathname!==document.body.dataset.base) return
         const key='ladnik-tour:'+document.body.dataset.base
         try { if(localStorage.getItem(key))return } catch {
           try { if(sessionStorage.getItem(key))return } catch { return }
@@ -36,16 +36,20 @@ export function welcomeScript(automatic) {
 // The page picker and both viewers consume the same routes as the site generator.
 export function reviewPage({mode,pages,asset,esc,base}) {
   const sections = [
-    ['Firm',pages.filter(p=>!p.variant&&!p.path.startsWith('practices/')&&!p.path.startsWith('locations/'))],
-    ['Practice areas',pages.filter(p=>p.path.startsWith('practices/'))],
+    ['Firm',pages.filter(p=>!p.variant&&!p.path.startsWith('practices/')&&!p.path.startsWith('locations/')&&!p.path.startsWith('blog/'))],
+    ['Immigration',pages.filter(p=>p.section==='visas'||p.path==='practices/immigration/')],
+    ['Removal & detention',pages.filter(p=>p.section==='defense')],
+    ['Federal litigation',pages.filter(p=>p.section==='federal'||p.path==='practices/federal/')],
+    ['Personal injury',pages.filter(p=>p.group==='injury'||p.path==='practices/injury/')],
+    ['Blog',pages.filter(p=>p.path.startsWith('blog/'))],
     ['Locations',pages.filter(p=>p.path.startsWith('locations/'))]
   ]
   const options = sections.map(([name,items])=>`<optgroup label="${name}">${items.map(p=>
     `<option value="${esc(p.path.slice(0,-1))}">${esc(p.label)}</option>`).join('')}</optgroup>`).join('')
   const views = ['Desktop','Tablet','Mobile','Compare'].map(name=>
     `<button type="button" data-view="${name.toLowerCase()}" aria-pressed="${mode===name.toLowerCase()}">${icon(name.toLowerCase())}<span>${name}</span></button>`).join('')
-  const choices=designs.map(d=>`<button type="button" data-design="${d.id}" data-path="${d.path}" aria-label="${d.id} — ${d.layout}, ${d.logo.toLowerCase()} logo" aria-pressed="false">
-    <b>${d.id}</b><span>${d.layout}<small>${d.logo} logo</small></span>
+  const choices=designs.map(d=>`<button type="button" data-design="${d.id}" data-path="${d.path}" aria-label="${d.id} — ${d.label}, ${d.caption}" aria-pressed="false">
+    <b>${d.id}</b><span>${d.label}<small>${d.caption}</small></span>
     <img src="${asset(portraitFile(d))}" width="36" height="36" alt="">
   </button>`).join('')
   const title = mode==='mobile'?'Mobile preview':'Website preview'
@@ -54,27 +58,45 @@ export function reviewPage({mode,pages,asset,esc,base}) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} | Ladnik Law Group</title>
+  <title>${title} | Stanislav Ladnik</title>
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#0b1c39">
-  <meta name="description" content="Review Ladnik Law Group pages on a phone, tablet or desktop and compare homepage designs side by side.">
+  <meta name="description" content="Review Stanislav Ladnik pages on a phone, tablet or desktop and compare homepage designs side by side.">
   <link rel="icon" href="${asset('sl-logo.webp')}">
   <link rel="stylesheet" href="${asset('preview-ui.css')}">
   <link rel="stylesheet" href="${asset('preview-tour.css')}">
   <script defer src="${asset('preview-qr.js')}"></script>
   <script defer src="${asset('preview-tour.js')}"></script>
+  <link rel="stylesheet" href="${asset('preview-edit.css')}">
+  <script defer src="${asset('preview-edit.js')}"></script>
   <script defer src="${asset('preview-ui.js')}"></script>
 </head>
 <body data-base="${esc(base.pathname)}">
   <header>
-    <h1><img src="${asset('sl-logo.webp')}" width="36" height="36" alt=""> <span>Ladnik Law Group<small>Website preview</small></span></h1>
+    <h1><img src="${asset('sl-logo.webp')}" width="36" height="36" alt=""> <span>Stanislav Ladnik<small>Website preview</small></span></h1>
     <nav aria-label="Device preview">${views}</nav>
     <div class="actions">
-      <a id="open" href="../" title="Open full view in a new tab" aria-label="Open full view in a new tab" target="_blank" rel="noopener">${icon('upRight')}</a>
-      <button id="copy" type="button" aria-label="Copy link" title="Copy link">${icon('link')}<span>Copy link</span></button>
+      <a id="open" href="../" data-hint="Open full view" aria-label="Open full view" target="_blank" rel="noopener">${icon('upRight')}</a>
+      <button id="copy" type="button" aria-label="Copy link" data-hint="Copy link">${icon('link')}<span>Copy link</span></button>
     </div>
   </header>
   <aside aria-label="Preview settings">
+    <div id="edit-panel" hidden>
+      <div class="edit-top"><strong>Edit preview</strong><button id="edit-done">Done</button></div>
+      <p id="edit-scope"></p>
+      <label>Page notes<textarea id="edit-note" rows="3" maxlength="8000" placeholder="Ideas for this design…"></textarea></label>
+      <label>Text to edit<select id="edit-field" aria-label="Choose text"></select></label>
+      <label>Suggested wording<textarea id="edit-text" rows="3" maxlength="4000" placeholder="Select text in the preview"></textarea></label>
+      <button id="edit-undo">Restore original text</button>
+      <div id="edit-order">
+        <label>Section order<select id="edit-block" aria-label="Select section"></select></label>
+        <div><button id="edit-up">↑ Up</button><button id="edit-down">↓ Down</button></div>
+        <button id="edit-reset">Restore section order</button>
+      </div>
+      <p id="edit-status" role="status"></p>
+      <button id="edit-export">Download all drafts ${icon('arrow')}</button>
+      <small>Drafts stay in this browser. Leave out client and case details. Select Edit to see your changes again.</small>
+    </div>
     <div class="settings">
       <label><span>Page</span><span class="select"><select id="page" aria-label="Page"><option value="">Home</option>${options}</select>${icon('chevron')}</span></label>
       <label><span id="size-label">Screen size</span><span class="select"><select id="size" aria-labelledby="size-label"></select>${icon('chevron')}</span></label>
@@ -83,11 +105,11 @@ export function reviewPage({mode,pages,asset,esc,base}) {
       <div class="section-label" id="design-label">Design</div>
       <div id="versions" role="group" aria-labelledby="design-label">${choices}</div>
     </div>
-    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" title="Typewriter effect on the homepage">
+    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Typewriter">
       ${icon('typewriter')}<span>Typewriter</span><i aria-hidden="true"></i>
     </button>
-    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" title="Replay the quick tour">${icon('help')}<span>Quick tour</span>${icon('arrow')}</button>
-    <button id="scan" type="button" aria-label="Show QR code for the current page" aria-haspopup="dialog">
+    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Quick tour">${icon('help')}<span>Quick tour</span>${icon('arrow')}</button>
+    <button id="scan" type="button" aria-label="Show QR code" data-hint="Show QR code" aria-haspopup="dialog">
       <span id="small-code"></span><span>Open on phone<small>Scan this code to see the page on your phone.</small></span>${icon('qr')}
     </button>
   </aside>
@@ -99,9 +121,11 @@ export function reviewPage({mode,pages,asset,esc,base}) {
       </section>`).join('')}
     </div>
     <div class="tools" role="group" aria-label="Preview zoom">
-      <button id="out" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
-      <button id="fit" title="Fit to window" aria-label="Fit preview to window">${icon('expand')} <span>Fit</span></button>
-      <button id="in" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
+      <button id="rotate" hidden aria-label="Rotate phone" aria-pressed="false" data-hint="Rotate phone">${icon('rotate')}<span>Rotate</span></button>
+      <button id="out" aria-label="Zoom out" data-hint="Zoom out">${icon('minus')}</button>
+      <button id="fit" data-hint="Fit to window" aria-label="Fit preview to window">${icon('expand')} <span>Fit</span></button>
+      <button id="in" aria-label="Zoom in" data-hint="Zoom in">${icon('plus')}</button>
+      <button id="edit" aria-label="Edit preview" aria-controls="edit-panel" aria-pressed="false" data-hint="Edit preview">${icon('pencil')}<span>Edit</span></button>
     </div>
     <noscript>Enable JavaScript for the interactive preview or <a href="../">open the website</a>.</noscript>
   </main>
