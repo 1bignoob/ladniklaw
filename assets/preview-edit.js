@@ -389,6 +389,12 @@ window.previewEditor=function({frame,scope,base,refresh}) {
   }
   toggle.onclick=()=>open(panel.hidden)
   $('done').onclick=()=>open(false)
+  // A reset in another tab must also discard this editor's in-memory drafts.
+  window.addEventListener('storage',event=>{
+    if(event.key!==storageKey || event.newValue!==null)return
+    all={}
+    if(!panel.hidden)open(false)
+  })
   return {attach,loading}
 }
 

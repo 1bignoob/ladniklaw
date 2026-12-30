@@ -1,6 +1,30 @@
 import {icon} from './icons.mjs'
 import {designs} from './designs.mjs'
 
+export function resetAssets(asset) {
+  return `<link rel="stylesheet" href="${asset('preview-reset.css')}">
+  <script defer src="${asset('preview-reset.js')}"></script>`
+}
+
+export function resetButton(viewer=false) {
+  return `<button type="button" id="preview-reset" aria-label="Reset preview" aria-haspopup="dialog"${viewer?' data-hint="Reset preview"':''}>
+    ${icon('reset')}${viewer?'':'<span>Reset preview</span>'}
+  </button>`
+}
+
+export function resetDialog() {
+  return `<dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h2 id="reset-title">Reset preview?</h2>
+    <p id="reset-description">This permanently deletes all Ladnik drafts, notes and layout changes for designs A–D in this browser.</p>
+    <p>You’ll start on design A with the typewriter off and the quick tour open.</p>
+    <p role="alert"></p>
+    <div>
+      <button type="button" id="reset-cancel" autofocus>Cancel</button>
+      <button type="button" id="reset-apply">Reset preview</button>
+    </div>
+  </dialog>`
+}
+
 // The review homepage can host the same viewer without navigating the top window.
 // Explicit full-view links and in-page anchors skip the first-visit experience.
 export function welcomeScript() {
@@ -65,6 +89,7 @@ export function reviewPage({mode,pages,asset,esc,base}) {
   <link rel="icon" href="${asset('sl-logo.webp')}">
   <link rel="stylesheet" href="${asset('preview-ui.css')}">
   <link rel="stylesheet" href="${asset('preview-tour.css')}">
+  ${resetAssets(asset)}
   <script defer src="${asset('preview-qr.js')}"></script>
   <script defer src="${asset('preview-tour.js')}"></script>
   <link rel="stylesheet" href="${asset('preview-edit.css')}">
@@ -126,7 +151,10 @@ export function reviewPage({mode,pages,asset,esc,base}) {
     <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Animate the slogan">
       ${icon('typewriter')}<span>Typewriter</span><i aria-hidden="true"></i>
     </button>
-    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Replay the tour">${icon('help')}<span>Quick tour</span>${icon('arrow')}</button>
+    <div class="review-tools">
+      <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Replay the tour">${icon('help')}<span>Quick tour</span>${icon('arrow')}</button>
+      ${resetButton(true)}
+    </div>
     <button id="scan" type="button" aria-label="Show QR code" data-hint="Open on your phone" aria-haspopup="dialog">
       <span id="small-code"></span><span>Open on phone<small>Scan this code to see the page on your phone.</small></span>${icon('qr')}
     </button>
@@ -156,6 +184,7 @@ export function reviewPage({mode,pages,asset,esc,base}) {
   </dialog>
   <dialog aria-label="Copy preview link" id="manual"><form method="dialog"><label>Preview link<input readonly></label><button>Done</button></form></dialog>
   ${tourMarkup()}
+  ${resetDialog()}
   <div id="notice" role="status"></div>
 </body>
 </html>`

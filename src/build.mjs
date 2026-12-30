@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {firm, groups, services, locations, faqs} from './content.mjs'
 import {icon} from './icons.mjs'
 import {designs, portraitFile} from './designs.mjs'
-import {reviewPage, welcomeScript} from './review.mjs'
+import {reviewPage, welcomeScript, resetAssets, resetButton, resetDialog} from './review.mjs'
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const [directory, url] = process.argv.slice(2).filter(arg=>!arg.startsWith('--'))
@@ -46,7 +46,7 @@ if (out!==project) cpSync(join(project,'assets'),join(out,'assets'),{
 let route='', root='./'
 const link=path=>root+path
 // Keep the CSS and script in sync with newly published HTML on a cached Pages site.
-const revisions = new Map(['site.css','site.js','preview-ui.css','preview-ui.js','preview-qr.js','preview-tour.css','preview-tour.js','preview-edit.js','preview-edit.css'].map(name=>[
+const revisions = new Map(['site.css','site.js','preview-ui.css','preview-ui.js','preview-qr.js','preview-tour.css','preview-tour.js','preview-edit.js','preview-edit.css','preview-reset.js','preview-reset.css'].map(name=>[
   name, createHash('sha256').update(readFileSync(join(project,'assets',name))).digest('hex').slice(0,10)
 ]))
 const asset=name=>link('assets/'+name)+(revisions.has(name)?'?v='+revisions.get(name):'')
@@ -113,6 +113,7 @@ function switcher(variant){
       <a data-device="desktop" href="${link('preview/')}?v=${current.id}${page}" aria-label="Desktop preview">${icon('desktop')}<span>Desktop preview</span></a>
       <a data-device="mobile" href="${link('mobile/')}?v=${current.id}${page}" aria-label="Mobile preview">${icon('mobile')}<span>Mobile preview</span></a>
     </div>
+    ${resetButton()}
   </nav>
   <script>
     // Start at the real page header before first paint. The strip stays reachable by scrolling up.
@@ -432,13 +433,14 @@ for (const p of pages){
   ${!publish ? prepareReview : ''}${p.variant && !publish ? prepareTypewriter : ''}<link rel="stylesheet" href="${asset('site.css')}">
   <script type="application/ld+json">${schema(p,canonical,title,desc)}</script>
   <script defer src="${asset('site.js')}"></script>
+  ${publish?'':resetAssets(asset)}
 </head>
 <body data-scheme="${p.variant||defaultVersion}" data-version-id="${p.variant||''}" data-base="${base.pathname}">
   <a class="skip" href="#main">Skip to content</a>
   ${switcher(p.variant)}
   ${header(byId.get(p.variant||defaultVersion),!p.variant)}
   <main id="main">${p.variant?'':mast(p)}${p.body()}</main>
-  ${footer()}${!publish && !route ? welcomeScript() : ''}
+  ${footer()}${publish?'':resetDialog()}${!publish && !route ? welcomeScript() : ''}
 </body></html>`)
 }
 // The old topic addresses still work for client bookmarks but are no longer separate content pages.

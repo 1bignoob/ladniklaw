@@ -31,12 +31,16 @@ const homeVersion=readFileSync(join(dir,'index.html'),'utf8').match(/data-versio
 assert(homeVersion && (live || homeVersion==='A'),'Missing or incorrect default homepage')
 const viewers=['mobile','preview']
 for (const name of viewers) assert.equal(existsSync(join(dir,name,'index.html')),!live,name)
-for(const type of ['js','css']) for (const name of ['tour','edit','ui']) assert.equal(existsSync(join(dir,'assets','preview-'+name+'.'+type)),!live)
+for(const type of ['js','css']) for (const name of ['tour','edit','ui','reset']) assert.equal(existsSync(join(dir,'assets','preview-'+name+'.'+type)),!live)
 let count=0
 for (const file of paths){
   const html=readFileSync(file,'utf8')
   const route=relative(dir,dirname(file)).split(sep).join('/')
   const alt=route!==''&&designs.some(d=>d.path===route+'/')
+  for (const control of ['preview-reset','reset-confirm','reset-cancel','reset-apply']) {
+    assert.equal(html.split('id="'+control+'"').length,live?1:2,file+' '+control)
+  }
+  for (const type of ['js','css']) assert.equal(html.includes('assets/preview-reset.'+type+'?v='),!live,file)
   if(viewers.includes(route)){
     assert.match(html,/name="robots" content="noindex,nofollow"/)
     assert(!sitemap.includes('/'+route+'/</loc>'))

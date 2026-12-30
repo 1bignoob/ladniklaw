@@ -1,15 +1,19 @@
 /* Quick tour entry on the same strip as the typewriter and the phone shortcut. */
-#tour-replay {flex:none;height:39px;gap:10px;font-size:14px;font-weight:600;border:1px solid #d9dfe7;
-  padding:0 12px;background:#f8fafc;justify-content:flex-start}
-#tour-replay:hover {border-color:#c19a57;background:#fff9ed}
+.review-tools {display:flex;flex:none;gap:7px}
+.review-tools button {height:39px;border:1px solid #d9dfe7;background:#f8fafc}
+#tour-replay {flex:1;gap:10px;font-size:14px;font-weight:600;padding:0 12px;justify-content:flex-start}
+.review-tools #preview-reset {aspect-ratio:1}
+.review-tools #preview-reset::after {left:auto;right:0;transform:none;max-width:80vw}
+.review-tools button:hover {border-color:#c19a57;background:#fff9ed}
 #tour-replay .i-help {width:20px;height:20px}
 #tour-replay .i-arrow {width:17px;margin-left:auto}
 @media(min-width:901px) {
-  #tour-replay {margin-top:-9px}
+  .review-tools {margin-top:-9px}
 }
 @media(min-width:901px) and (max-height:830px) {
   aside {gap:12px;padding-block:15px}
-  #tour-replay {height:35px;margin-top:-5px}
+  .review-tools {margin-top:-5px}
+  .review-tools button {height:35px}
   #scan {padding-top:10px}
   #small-code {width:72px}
 }
@@ -20,18 +24,23 @@
   .designs {padding-top:11px}
 }
 @media(max-width:900px) {
-  #tour-replay {height:36px;width:32px;padding:0;justify-content:center;border:0;background:transparent}
+  .review-tools {gap:5px}
+  .review-tools button,#tour-replay {height:36px;width:32px;padding:0;justify-content:center;border:0;background:transparent}
   #tour-replay span,#tour-replay .i-arrow {display:none}
   #tour-replay .i-help {width:22px;height:22px}
 }
 @media(max-width:710px) {
   aside {grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:7px}
-  #tour-replay {width:28px;height:32px}
+  .review-tools button,#tour-replay {width:28px;height:32px}
 }
-@media(max-width:385px) {
+@media(max-width:420px) {
   #typing .icon {display:block;width:18px}
   #typing span {display:none}
   #typing {gap:2px}
+}
+@media(max-width:360px) {
+  aside {padding-inline:8px;column-gap:4px}
+  .review-tools {gap:2px}
 }
 
 /* Final step uses the working website at the browser's own dimensions. */

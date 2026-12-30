@@ -8,12 +8,14 @@
   <meta name="theme-color" content="#0b1c39">
   <meta name="description" content="Review Stanislav Ladnik pages on a phone, tablet or desktop and compare homepage designs side by side.">
   <link rel="icon" href="../assets/sl-logo.webp">
-  <link rel="stylesheet" href="../assets/preview-ui.css?v=2cc14eca69">
-  <link rel="stylesheet" href="../assets/preview-tour.css?v=ea6c0333d2">
+  <link rel="stylesheet" href="../assets/preview-ui.css?v=0ba016ae1e">
+  <link rel="stylesheet" href="../assets/preview-tour.css?v=42afa05e0c">
+  <link rel="stylesheet" href="../assets/preview-reset.css?v=33cc704f17">
+  <script defer src="../assets/preview-reset.js?v=3942dd64ee"></script>
   <script defer src="../assets/preview-qr.js?v=145b838053"></script>
   <script defer src="../assets/preview-tour.js?v=1da407d21f"></script>
   <link rel="stylesheet" href="../assets/preview-edit.css?v=4f1bae374c">
-  <script defer src="../assets/preview-edit.js?v=0af86eee75"></script>
+  <script defer src="../assets/preview-edit.js?v=095d1b2adf"></script>
   <script defer src="../assets/preview-ui.js?v=e5f5546863"></script>
 </head>
 <body data-base="/ladniklaw/">
@@ -83,7 +85,12 @@
     <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Animate the slogan">
       <svg aria-hidden="true" class="icon i-typewriter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10V3h13v7M9 6.5h6M2 10h20"/><path d="m4.5 10-2 8.5A2 2 0 0 0 4.5 21h15a2 2 0 0 0 2-2.5l-2-8.5"/><path d="M7 14h.3m3 0h.3m3 0h.3m3 0h.3M8 17.5h8" stroke-width="2"/></svg><span>Typewriter</span><i aria-hidden="true"></i>
     </button>
-    <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Replay the tour"><svg aria-hidden="true" class="icon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="M9 9a3 3 0 0 1 6 .2c0 2-3 2-3 4.4M12 17h.01" stroke-width="2"/></svg><span>Quick tour</span><svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg></button>
+    <div class="review-tools">
+      <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Replay the tour"><svg aria-hidden="true" class="icon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="M9 9a3 3 0 0 1 6 .2c0 2-3 2-3 4.4M12 17h.01" stroke-width="2"/></svg><span>Quick tour</span><svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg></button>
+      <button type="button" id="preview-reset" aria-label="Reset preview" aria-haspopup="dialog" data-hint="Reset preview">
+    <svg aria-hidden="true" class="icon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.7 7"/></svg>
+  </button>
+    </div>
     <button id="scan" type="button" aria-label="Show QR code" data-hint="Open on your phone" aria-haspopup="dialog">
       <span id="small-code"></span><span>Open on phone<small>Scan this code to see the page on your phone.</small></span><svg aria-hidden="true" class="icon i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zm12 0h2v3h4m-7 4h2m5-7v1m-1 6h1M6 6h1m10 0h1M6 17h1"/></svg>
     </button>
@@ -139,6 +146,16 @@
         <button type="button" id="tour-back"><svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg> Back</button>
         <button type="button" id="tour-next" autofocus><span>Next</span><svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg></button>
       </div>
+    </div>
+  </dialog>
+  <dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h2 id="reset-title">Reset preview?</h2>
+    <p id="reset-description">This permanently deletes all Ladnik drafts, notes and layout changes for designs A–D in this browser.</p>
+    <p>You’ll start on design A with the typewriter off and the quick tour open.</p>
+    <p role="alert"></p>
+    <div>
+      <button type="button" id="reset-cancel" autofocus>Cancel</button>
+      <button type="button" id="reset-apply">Reset preview</button>
     </div>
   </dialog>
   <div id="notice" role="status"></div>
