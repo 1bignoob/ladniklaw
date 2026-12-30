@@ -131,7 +131,7 @@ phoneBranches()
 mobile.addEventListener('change',phoneBranches)
 window.addEventListener('pageshow', () => { closePanels(); showNav(false); setVersion(); phoneBranches() })
 
-// An opt-in preview shared by all homepages. The original HTML stays readable without JS.
+// All preview homepages animate by default, unless the visitor switches it off.
 function setupTypewriter(button) {
   const key = button.dataset.typewriter
   const line = document.querySelector('.hero h1 em')
@@ -195,23 +195,22 @@ function setupTypewriter(button) {
       history.replaceState(null, '', url)
     }
     try {
-      if (on) localStorage.setItem(key, 'on')
-      else localStorage.removeItem(key)
+      localStorage.setItem(key, on ? 'on' : 'off')
     } catch { /* Still preview on this page when storage is blocked. */ }
   })
   reduced.addEventListener('change', () => { if (enabled()) render(true) })
   if (framed) window.addEventListener('preview-typing',restore)
   else window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) render(event.newValue === 'on')
+    if (event.key === key || event.key === null) render(event.newValue !== 'off')
   })
   function restore() {
     try {
-      const saved = (framed ? window.frameElement.dataset.typing : localStorage.getItem(key)) === 'on'
+      const saved = (framed ? window.frameElement.dataset.typing : localStorage.getItem(key)) !== 'off'
       if (saved !== enabled()) render(saved)
     } catch {}
   }
   window.addEventListener('pageshow', event => { if (event.persisted) restore() })
-  restore()
+  render(document.documentElement.dataset.initialTyping !== 'off')
 }
 const typewriterButton = chooser?.querySelector('[data-typewriter]')
 if (typewriterButton) setupTypewriter(typewriterButton)

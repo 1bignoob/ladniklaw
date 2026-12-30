@@ -15,14 +15,15 @@ The first visit to the plain project address opens a guided preview in place. Th
 | [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Round portrait beside the headline | Sticky header with Immigration Law, Federal Immigration Litigation and Personal Injury |
 | [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | New York Harbor with the Statue of Liberty | Immigration Law and Personal Injury |
 
-All four versions use the same two practice buttons. Earlier review links still work. The A/B bar stays at the right edge on desktop. Scroll up to reveal the compact bar on a phone. Its top button toggles the headline animation for this browser. Each of the eight single-line slogans pauses for three seconds. Reduced motion shows whole slogans without typing. The selected design follows navigation within the tab. Shared content has one canonical URL per topic.
+All four versions use the same two practice buttons. Earlier review links still work. The A/B bar stays at the right edge on desktop. Scroll up to reveal the compact bar on a phone. The headline animation starts on by default. Its toggle remembers your choice in this browser. Each of the eight single-line slogans pauses for three seconds. Reduced motion shows whole slogans without typing. The selected design follows navigation within the tab. Shared content has one canonical URL per topic.
 
 ## Compare and annotate
 
 - Open the [desktop viewer](https://1bignoob.github.io/ladniklaw/preview/) or [phone viewer](https://1bignoob.github.io/ladniklaw/mobile/). Use the page selector to reach any of the 32 public-facing pages. The phone preview is interactive. **Rotate** switches the selected phone between portrait and landscape. In Compare, it rotates every phone shown. Copy link keeps the view, size, rotation, design choices, page and typewriter setting.
 - Choose **Edit** below the preview. Click a blank spot to place a sticky, click existing text to edit it or choose **Add note** to place a note over text. Drag a logo, heading, menu item or button. Use **Move** and the arrows for precise changes. Positions save per preview width. Links stay inactive during editing. You can still reorder sections. The first pane is editable in Compare. The headline pauses for edits. **Done** returns to the published version. Choose **Edit** again to see the saved draft.
 - Drafts are local to this browser and grouped by project, design and page. Clearing browser data removes them. Avoid case details and confidential information. **Download all drafts** exports a JSON file for review. Links and QR codes only share the site and preview settings. There is no remote draft database, login or automatic publishing from the editor.
-- To start over, select the circular arrow at the end of the A/B bar or beside **Quick tour**. Confirm **Reset preview** to delete this project’s drafts, notes and layout changes across all designs in this browser. The preview returns to design A with the typewriter off and the tour open. Choose **Download all drafts** in Edit first if you want a copy.
+- **Reset edits** beside **Quick tour** clears changed wording, moved elements and sticky notes on all pages and designs. It keeps page notes, section order and preview settings. Choose **Done** first if you’re editing.
+- **Global reset** at the end of the full-page A/B bar clears all Ladnik drafts, notes and settings in this browser. It returns to design A with the typewriter on and the tour open. Both resets ask for confirmation. Choose **Download all drafts** in Edit first if you want a copy.
 
 ## Build and validate
 
@@ -43,6 +44,7 @@ The review build contains 32 canonical pages, three alternate homepages, two vie
 | Design registry, header menus and portraits | `src/designs.mjs` |
 | Site templates, slogans and metadata | `src/build.mjs` |
 | Site appearance, navigation and typing | `assets/site.css` and `assets/site.js` |
+| Interior page images | `src/images.mjs` contains descriptions. Put a full-size WebP and a matching `-sm.webp` in `assets/` using the final URL segment or the page’s explicit image name. |
 | Viewer, tour, QR code and draft editor | `src/review.mjs` and `assets/preview-*` |
 
 Register each new design with a unique ID and path. The A/B bar, device previews and comparison menus read the same registry. The phone tour scrolls the preview document through the viewer. It needs same-origin access. QR codes are generated locally using the library credited in `assets/preview-qr-license.txt`.

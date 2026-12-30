@@ -249,9 +249,23 @@ html:not(.js) .preview button {visibility:hidden}
 .mast .wrap {padding-block:36px clamp(50px,5vw,96px)}
 .mast h1 {max-width:20ch}
 .mast p {max-width:min(65ch,75%);color:#e1e8f3;line-height:1.52;font-size:clamp(1.12rem,1.6vw,1.35rem);margin-top:18px;text-wrap:pretty}
-.mast-photo {left:auto;width:63%;z-index:-2;object-position:center 44%}
-.illustrated:after {content:"";inset:0;position:absolute;background:linear-gradient(90deg,#0a1c38 0%,#0a1c38 37%,#0a1c38bd 53%,#0a1c3805 83%);z-index:-1}
+.mast-photo {left:auto;width:63%;z-index:-2;object-position:var(--focus-x,65%) var(--focus-y,44%)}
+.mast-photo[src$="/immigration-detention-defense.webp"] {--focus-x:94%}
+.mast-photo[src$="/green-cards.webp"] {--focus-x:77%;--focus-y:50%}
+.mast-photo:is([src$="/nonimmigrant-visas.webp"],[src$="/faq.webp"]) {--focus-y:23%}
+.illustrated:after {content:"";inset:0;position:absolute;background:linear-gradient(90deg,#0a1c38 37%,#0a1c38d9 53%,#0a1c3805 79%);z-index:-1}
 .illustrated p {max-width:min(55%,54ch)}
+@media(min-width:721px) {
+  .illustrated h1 {max-width:min(20ch,56%)}
+  .illustrated .trail {max-width:56%}
+}
+@media(min-width:721px) and (max-width:1199px) {
+  /* Keep the entire sample card beside the title in taller tablet banners. */
+  .mast .mast-photo[src$="/green-cards.webp"] {
+    inset:50% 0 auto auto;transform:translateY(-50%);width:72%;height:auto;
+    mask-image:linear-gradient(transparent,#000 19%,#000 81%,transparent)
+  }
+}
 .trail {display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:.88rem;margin:0 0 clamp(42px,4vw,90px);color:#eed297}
 .trail>*+*:before {content:"/";margin-right:10px;opacity:.55;color:#fff}
 .trail span {color:#e9edf5}
@@ -354,7 +368,7 @@ html:not(.js) .preview button {visibility:hidden}
   .columns {gap:32px;grid-template-columns: minmax(0,1.6fr) minmax(275px,1fr)}
   .contact-band .wrap>div+div {align-items:flex-start;flex-direction:column;gap:18px}
   .mast-photo {width:70%}
-  .illustrated:after {background:linear-gradient(90deg,#0a1c38 25%,#0a1c38df 42%,#0a1c3820 86%)}
+  .illustrated:after {background:linear-gradient(90deg,#0a1c38 30%,#0a1c38d9 51%,#0a1c3810 82%)}
   .request {padding:28px}
   .split {gap:38px}
 }
@@ -412,7 +426,8 @@ html:not(.js) .preview button {visibility:hidden}
   .mast p,.illustrated p {max-width:100%;font-size:1.06rem}
   .mast h1 {font-size:clamp(2.25rem,9.15vw,3.1rem)}
   .illustrated .wrap {padding-top:210px}
-  .mast-photo {width:100%;height:260px;object-position:65% 42%}
+  .mast-photo {width:100%;height:260px}
+  .mast-photo[src$="/green-cards.webp"] {--focus-x:85%}
   .illustrated:after {background:linear-gradient(0deg,#0a1c38 0%,#0a1c38 calc(100% - 260px),#0a1c38c2 calc(100% - 206px),transparent calc(100% - 100px))}
   .faq-list summary {font-size:1.08rem;padding-block:20px}
   .sidebar,.request {padding:25px}

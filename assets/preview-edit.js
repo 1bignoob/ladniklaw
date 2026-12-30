@@ -389,13 +389,30 @@ window.previewEditor=function({frame,scope,base,refresh}) {
   }
   toggle.onclick=()=>open(panel.hidden)
   $('done').onclick=()=>open(false)
-  // A reset in another tab must also discard this editor's in-memory drafts.
-  window.addEventListener('storage',event=>{
-    if(event.key!==storageKey || event.newValue!==null)return
-    all={}
+  function resetEdits() {
+    // Start with the latest saved copy, including notes written in other tabs.
+    const saved=JSON.parse(localStorage.getItem(storageKey)||'{}')
+    const remaining={}
+    for(const [key,item] of Object.entries(saved)) {
+      if(item.note || item.order?.some((id,index)=>id!==index)) {
+        remaining[key]={...item,edits:{},moves:{},stickies:[]}
+      }
+    }
+    if(Object.keys(remaining).length) localStorage.setItem(storageKey,JSON.stringify(remaining))
+    else localStorage.removeItem(storageKey)
+    all=remaining
     if(!panel.hidden)open(false)
+  }
+  // Never let an editor in a second tab save cleared changes back into storage.
+  const hasEdits=item=>item && (Object.keys(item.edits||{}).length || Object.keys(item.moves||{}).length || item.stickies?.length)
+  window.addEventListener('storage',event=>{
+    if(event.key!==storageKey)return
+    all=read()
+    if(panel.hidden)return
+    const current=draft && all[draft.design+'/'+draft.page]
+    if(event.newValue===null || (hasEdits(draft) && !hasEdits(current)))open(false)
   })
-  return {attach,loading}
+  return {attach,loading,resetEdits}
 }
 
 // Loaded into only the same-origin page currently being reviewed.

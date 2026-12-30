@@ -42,6 +42,7 @@ for (const file of paths){
   }
   for (const type of ['js','css']) assert.equal(html.includes('assets/preview-reset.'+type+'?v='),!live,file)
   if(viewers.includes(route)){
+    assert(html.includes('data-hint="Reset edits"') && html.includes('aria-checked="true"'),file)
     assert.match(html,/name="robots" content="noindex,nofollow"/)
     assert(!sitemap.includes('/'+route+'/</loc>'))
     assert.deepEqual([...html.matchAll(/data-design="([^"]+)"/g)].map(m=>m[1]),versions,file)
@@ -74,7 +75,9 @@ for (const file of paths){
   assert.equal(html.includes("viewer.id='review-welcome'"),!live&&!route,file)
   assert(!html.includes('data-variant-name'),file)
   if (!live) assert(html.indexOf('id="ab"') < html.indexOf('<header class="site-header"'),file)
-  assert.equal((html.match(/<button [^>]*data-typewriter="[^"]+"[^>]*aria-pressed="false"/g)||[]).length,live?0:1,file)
+  assert.equal((html.match(/<button [^>]*data-typewriter="[^"]+"[^>]*aria-pressed="true"/g)||[]).length,live?0:1,file)
+  assert.equal(html.includes('aria-label="Global reset"'),!live,file)
+  assert.equal(html.split('>Alternate versions</span>').length-1,live?0:versions.length,file)
   assert.equal(html.includes('typing-pending'),!live && (alt || !route),file)
   if (alt||!route) {
     const phrases=JSON.parse(html.match(/data-phrases="([^"]*)"/)[1].replaceAll('&quot;','"'))
@@ -115,6 +118,11 @@ for (const file of paths){
     const version=designs.find(d=>d.id===id)
     assert(html.includes('assets/'+version.scene+'.webp')&&html.includes(expected)&&firm.image.endsWith('/'+expected),file)
     assert(html.includes('id="stanislav-ladnik"'),file)
+  } else {
+    const banner=html.match(/<img class="mast-photo" src="([^"]+)" srcset="([^"]+) [0-9]+w,[^"]+" sizes="[^"]+" alt="[^"]+"/)
+    assert(banner,'Missing illustrated banner or description on '+route)
+    assert(existsSync(resolve(dirname(file),banner[2])),file)
+    assert(html.includes('property="og:image" content="'+new URL(banner[1],url).href+'"'),file)
   }
   for(const [,src] of html.matchAll(/<img [^>]*src="([^"]+)"/g)){
     const image=src.split('/').at(-1)

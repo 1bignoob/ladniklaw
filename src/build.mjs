@@ -6,6 +6,7 @@ import {basename, join, resolve, dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {firm, groups, services, locations, faqs} from './content.mjs'
 import {icon} from './icons.mjs'
+import {imageDescriptions} from './images.mjs'
 import {designs, portraitFile} from './designs.mjs'
 import {reviewPage, welcomeScript, resetAssets, resetButton, resetDialog} from './review.mjs'
 
@@ -57,12 +58,12 @@ const more=(path,label)=>`<a class="text-link" href="${link(path)}">${esc(label)
 const cta=(label='Free Consultation')=>`<a class="gold-button" href="${link(navPages.contact)}">${label}${icon('upRight')}</a>`
 const logo=cls=>`<img class="${cls}" width="388" height="387" src="${asset('sl-logo.webp')}" alt="">`
 const brand=()=>homeLink(`${logo('seal')}<span class="wordmark"><small>Law Office of</small>Stanislav Ladnik <i>PC</i></span><span class="wordmark group-mark">Stanislav Ladnik <i>Law Group</i></span>`,'brand')
-function scene(name,cls='scene',priority=false) {
+function scene(name,cls='scene',priority=false,alt='') {
   const [width,height,small]=({
     'brooklyn-bridge':[1921,819,1120],midtown:[1902,827,990],heights:[1774,887,990],harbor:[1672,941,990]
   })[name]||[1320,660,740]
   const sizes=cls==='cityscape'?'100vw':'(max-width: 720px) 100vw, 70vw'
-  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${small}w, ${asset(name+'.webp')} ${width}w" sizes="${sizes}" alt="" width="${width}" height="${height}" ${priority?'fetchpriority="high"':'loading="lazy"'}>`
+  return `<img class="${cls}" src="${asset(name+'.webp')}" srcset="${asset(name+'-sm.webp')} ${small}w, ${asset(name+'.webp')} ${width}w" sizes="${sizes}" alt="${esc(alt)}" width="${width}" height="${height}" ${priority?'fetchpriority="high"':'loading="lazy"'}>`
 }
 const kicker=t=>`<p class="kicker">${esc(t)}</p>`
 const serviceBySlug=slug=>groups[slug]||services.find(s=>s.slug===slug)
@@ -105,10 +106,10 @@ function switcher(variant){
   const page=variant?'':'&amp;page='+encodeURIComponent(route.slice(0,-1))
   return `<nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
-    <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="false">
+    <button type="button" data-typewriter="${esc(typewriterKey)}" aria-label="Homepage typewriter effect" aria-pressed="true">
       ${icon('typewriter')}<span aria-hidden="true">Typewriter</span>
     </button>
-    ${list(designs,({id,path,label,caption})=>`<a data-choice="${id}" href="${link(path)}" aria-label="${id} — ${label}, ${caption}"${id===current.id?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span>${label} · ${caption}</span></a>`)}
+    ${list(designs,({id,path})=>`<a data-choice="${id}" href="${link(path)}" aria-label="Version ${id}"${id===current.id?' aria-current="'+(variant?'page':'true')+'"':''}><b>${id}</b><span aria-hidden="true">Alternate versions</span></a>`)}
     <div class="devices" role="group" aria-label="Device preview">
       <a data-device="desktop" href="${link('preview/')}?v=${current.id}${page}" aria-label="Desktop preview">${icon('desktop')}<span>Desktop preview</span></a>
       <a data-device="mobile" href="${link('mobile/')}?v=${current.id}${page}" aria-label="Mobile preview">${icon('mobile')}<span>Mobile preview</span></a>
@@ -145,20 +146,20 @@ const prepareReview = `<script>
       if (frame?.previewDesign) root.classList.add('framed')
       const id = frame?.previewDesign || params.get('v')
       if (id) root.dataset.design = id
-      const typing = frame?.typing || params.get('typing')
+      const typingKey = ${JSON.stringify(typewriterKey)}
+      let typing = frame?.typing || params.get('typing')
       try {
-        if (!frame?.previewDesign && ['on','off'].includes(typing)) {
-          if (typing === 'on') localStorage.setItem(${JSON.stringify(typewriterKey)},'on')
-          else localStorage.removeItem(${JSON.stringify(typewriterKey)})
-        }
+        if (!['on','off'].includes(typing)) typing = localStorage.getItem(typingKey)
+        else if (!frame?.previewDesign) localStorage.setItem(typingKey,typing)
       } catch {}
+      root.dataset.initialTyping = typing === 'off' ? 'off' : 'on'
     }
   </script>
   `
 // Prevent a flash of the complete headline on replay. A failed script still leaves readable text.
 const prepareTypewriter = `<script>
     try {
-      if ((window.frameElement?.dataset.typing || localStorage.getItem(${JSON.stringify(typewriterKey)})) === 'on') {
+      if (document.documentElement.dataset.initialTyping === 'on') {
         document.documentElement.classList.add('typing-pending')
         document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('typing-pending'))
       }
@@ -234,8 +235,8 @@ function homepage(id){
 const crumbs=page=>[['Home',''],...(page.parents||[]),[page.label,route]]
 const trail=page=>`<nav class="trail" aria-label="Breadcrumb">${list(crumbs(page),([label,path],i)=>i===0?homeLink(label):path===route?`<span aria-current="page">${esc(label)}</span>`:navLink(path,label))}</nav>`
 function mast(page){
-  return `<div class="mast ${page.image?'illustrated':''}">
-    ${page.image?scene(page.image,'mast-photo',true):''}
+  return `<div class="mast illustrated">
+    ${scene(page.image,'mast-photo',true,imageDescriptions[page.image])}
     <div class="wrap">${trail(page)}
     <h1>${esc(page.heading||page.label)}</h1><p>${esc(page.intro)}</p></div>
   </div>`
@@ -401,17 +402,18 @@ function schema(page,canonical,title,description) {
   ]
   if (!page.variant) graph.push({'@type':'BreadcrumbList','@id':canonical+'#trail',
     itemListElement:crumbs(page).map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:full(path)}))})
-  if (page.post) graph.push({'@type':'BlogPosting',headline:page.title,datePublished:page.date,author:{'@id':firmID},publisher:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
+  if (page.post) graph.push({'@type':'BlogPosting',headline:page.title,datePublished:page.date,image:full('assets/'+page.image+'.webp'),author:{'@id':firmID},publisher:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
   if (page.practice) graph.push({'@type':'Service',name:page.name,url:canonical,serviceType:page.name,description,provider:{'@id':firmID},mainEntityOfPage:{'@id':pageID}})
   return JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')
 }
 for (const p of pages){
   route=p.path
+  if (!p.variant) p.image ||= basename(route)
   root='../'.repeat(route.split('/').length-1)||'./'
   const title=p.variant?p.title:p.title+' | Ladnik Law'
   const desc=p.description||p.intro
   const canonical=full(p.variant?'':route)
-  const social=full('assets/'+(p.image||byId.get(p.variant)?.scene||'sl-logo')+'.webp')
+  const social=full('assets/'+(p.image||byId.get(p.variant).scene)+'.webp')
   if(!p.variant||route==='')files.push(canonical)
   write(route+'index.html',`<!doctype html>
 <html lang="en-US">

@@ -6,21 +6,31 @@ export function resetAssets(asset) {
   <script defer src="${asset('preview-reset.js')}"></script>`
 }
 
+const resetLabel = viewer => viewer ? 'Reset edits' : 'Global reset'
+
 export function resetButton(viewer=false) {
-  return `<button type="button" id="preview-reset" aria-label="Reset preview" aria-haspopup="dialog"${viewer?' data-hint="Reset preview"':''}>
-    ${icon('reset')}${viewer?'':'<span>Reset preview</span>'}
+  const label=resetLabel(viewer)
+  return `<button type="button" id="preview-reset" aria-label="${label}" aria-haspopup="dialog"${viewer?` data-hint="${label}"`:''}>
+    ${icon('reset')}${viewer?'':'<span>'+label+'</span>'}
   </button>`
 }
 
-export function resetDialog() {
-  return `<dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description">
-    <h2 id="reset-title">Reset preview?</h2>
-    <p id="reset-description">This permanently deletes all Ladnik drafts, notes and layout changes for designs A–D in this browser.</p>
-    <p>You’ll start on design A with the typewriter off and the quick tour open.</p>
+export function resetDialog(viewer=false) {
+  const label=resetLabel(viewer)
+  const description=viewer
+    ? 'This clears edited text, moved elements and sticky notes on every page of designs A–D in this browser.'
+    : 'This permanently deletes all Ladnik drafts, notes and preview settings for designs A–D in this browser.'
+  const result=viewer
+    ? 'Your page notes, section order and preview settings will stay as they are.'
+    : 'You’ll start on design A with the typewriter on and the quick tour open.'
+  return `<dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description reset-result">
+    <h2 id="reset-title">${label}?</h2>
+    <p id="reset-description">${description}</p>
+    <p id="reset-result">${result}</p>
     <p role="alert"></p>
     <div>
       <button type="button" id="reset-cancel" autofocus>Cancel</button>
-      <button type="button" id="reset-apply">Reset preview</button>
+      <button type="button" id="reset-apply">${label}</button>
     </div>
   </dialog>`
 }
@@ -148,7 +158,7 @@ export function reviewPage({mode,pages,asset,esc,base}) {
       <div class="section-label" id="design-label" data-hint="Choose a homepage design">Design</div>
       <div id="versions" role="group" aria-labelledby="design-label">${choices}</div>
     </div>
-    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Animate the slogan">
+    <button id="typing" type="button" role="switch" aria-checked="true" aria-label="Typewriter effect" data-hint="Animate the slogan">
       ${icon('typewriter')}<span>Typewriter</span><i aria-hidden="true"></i>
     </button>
     <div class="review-tools">
@@ -184,7 +194,7 @@ export function reviewPage({mode,pages,asset,esc,base}) {
   </dialog>
   <dialog aria-label="Copy preview link" id="manual"><form method="dialog"><label>Preview link<input readonly></label><button>Done</button></form></dialog>
   ${tourMarkup()}
-  ${resetDialog()}
+  ${resetDialog(true)}
   <div id="notice" role="status"></div>
 </body>
 </html>`

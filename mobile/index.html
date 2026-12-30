@@ -11,12 +11,12 @@
   <link rel="stylesheet" href="../assets/preview-ui.css?v=0ba016ae1e">
   <link rel="stylesheet" href="../assets/preview-tour.css?v=42afa05e0c">
   <link rel="stylesheet" href="../assets/preview-reset.css?v=33cc704f17">
-  <script defer src="../assets/preview-reset.js?v=f55561efee"></script>
+  <script defer src="../assets/preview-reset.js?v=a5b8cdb8b0"></script>
   <script defer src="../assets/preview-qr.js?v=145b838053"></script>
   <script defer src="../assets/preview-tour.js?v=1da407d21f"></script>
   <link rel="stylesheet" href="../assets/preview-edit.css?v=4f1bae374c">
-  <script defer src="../assets/preview-edit.js?v=095d1b2adf"></script>
-  <script defer src="../assets/preview-ui.js?v=e5f5546863"></script>
+  <script defer src="../assets/preview-edit.js?v=49a44a6345"></script>
+  <script defer src="../assets/preview-ui.js?v=b23cfb80e9"></script>
 </head>
 <body data-base="/ladniklaw/">
   <header>
@@ -82,12 +82,12 @@
     <svg aria-hidden="true" class="icon i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
   </button></div>
     </div>
-    <button id="typing" type="button" role="switch" aria-checked="false" aria-label="Typewriter effect" data-hint="Animate the slogan">
+    <button id="typing" type="button" role="switch" aria-checked="true" aria-label="Typewriter effect" data-hint="Animate the slogan">
       <svg aria-hidden="true" class="icon i-typewriter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10V3h13v7M9 6.5h6M2 10h20"/><path d="m4.5 10-2 8.5A2 2 0 0 0 4.5 21h15a2 2 0 0 0 2-2.5l-2-8.5"/><path d="M7 14h.3m3 0h.3m3 0h.3m3 0h.3M8 17.5h8" stroke-width="2"/></svg><span>Typewriter</span><i aria-hidden="true"></i>
     </button>
     <div class="review-tools">
       <button id="tour-replay" type="button" aria-haspopup="dialog" aria-label="Quick tour" data-hint="Replay the tour"><svg aria-hidden="true" class="icon i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.25"/><path d="M9 9a3 3 0 0 1 6 .2c0 2-3 2-3 4.4M12 17h.01" stroke-width="2"/></svg><span>Quick tour</span><svg aria-hidden="true" class="icon i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h18m-6-6 6 6-6 6"/></svg></button>
-      <button type="button" id="preview-reset" aria-label="Reset preview" aria-haspopup="dialog" data-hint="Reset preview">
+      <button type="button" id="preview-reset" aria-label="Reset edits" aria-haspopup="dialog" data-hint="Reset edits">
     <svg aria-hidden="true" class="icon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.7 7"/></svg>
   </button>
     </div>
@@ -148,14 +148,14 @@
       </div>
     </div>
   </dialog>
-  <dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description">
-    <h2 id="reset-title">Reset preview?</h2>
-    <p id="reset-description">This permanently deletes all Ladnik drafts, notes and layout changes for designs A–D in this browser.</p>
-    <p>You’ll start on design A with the typewriter off and the quick tour open.</p>
+  <dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description reset-result">
+    <h2 id="reset-title">Reset edits?</h2>
+    <p id="reset-description">This clears edited text, moved elements and sticky notes on every page of designs A–D in this browser.</p>
+    <p id="reset-result">Your page notes, section order and preview settings will stay as they are.</p>
     <p role="alert"></p>
     <div>
       <button type="button" id="reset-cancel" autofocus>Cancel</button>
-      <button type="button" id="reset-apply">Reset preview</button>
+      <button type="button" id="reset-apply">Reset edits</button>
     </div>
   </dialog>
   <div id="notice" role="status"></div>

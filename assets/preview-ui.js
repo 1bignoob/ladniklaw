@@ -43,7 +43,7 @@ function readLocation() {
     chosen[kind] = list.find(p=>p[0]===key) || list[0]
   }
   rotated=params.get('rotate')==='1'
-  typing = (params.get('typing') || saved) === 'on'
+  typing = (params.get('typing') || saved) !== 'off'
   anchor = /^#[a-z][a-z0-9-]*$/.test(location.hash) ? location.hash : ''
   zoom=0
 }
@@ -284,8 +284,7 @@ size.onchange=()=>{
 $('#typing').onclick=()=>{
   typing=!typing
   try {
-    if (typing) localStorage.setItem(typingKey,'on')
-    else localStorage.removeItem(typingKey)
+    localStorage.setItem(typingKey,typing?'on':'off')
   } catch {}
   render()
 }
@@ -295,7 +294,7 @@ $('#out').onclick=()=>{zoom--;scaleScreens()}
 $('#fit').onclick=()=>{zoom=0;scaleScreens()}
 window.addEventListener('popstate',()=>{readLocation();render()})
 window.addEventListener('storage',e=>{
-  if(e.key===typingKey){typing=e.newValue==='on';render()}
+  if(e.key===typingKey){typing=e.newValue!=='off';render()}
 })
 const resize = new ResizeObserver(scaleScreens)
 screens.forEach(pane=>resize.observe(pane.querySelector('.canvas')))
@@ -305,6 +304,12 @@ const editor=window.previewEditor({
   scope:()=>({design:primary,page:page.value||'home',title:page.selectedOptions[0].textContent}),
   base:document.body.dataset.base,
   refresh:()=>{screens[0].querySelector('iframe')?.remove();displayDevices()}
+})
+window.setupPreviewReset(()=>{
+  editor.resetEdits()
+  clearTimeout(toast)
+  $('#notice').textContent='Edits cleared for all designs'
+  toast=setTimeout(()=>$('#notice').textContent='',2400)
 })
 readLocation()
 render()

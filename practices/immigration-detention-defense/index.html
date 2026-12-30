@@ -11,7 +11,7 @@
   <link rel="icon" href="../../assets/sl-logo.webp" type="image/webp">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Law Office of Stanislav Ladnik PC">
   <meta property="og:title" content="Deportation, Removal &amp; Immigration Detention Defense | Ladnik Law"><meta property="og:description" content="When a relative is detained, the family may be dealing with two separate questions. Who can decide whether the person goes home, and what happens next in immigration court?">
-  <meta property="og:url" content="https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/"><meta property="og:image" content="https://1bignoob.github.io/ladniklaw/assets/sl-logo.webp">
+  <meta property="og:url" content="https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/"><meta property="og:image" content="https://1bignoob.github.io/ladniklaw/assets/immigration-detention-defense.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../../assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,35 +23,35 @@
       if (frame?.previewDesign) root.classList.add('framed')
       const id = frame?.previewDesign || params.get('v')
       if (id) root.dataset.design = id
-      const typing = frame?.typing || params.get('typing')
+      const typingKey = "ladnik-typewriter:/ladniklaw/"
+      let typing = frame?.typing || params.get('typing')
       try {
-        if (!frame?.previewDesign && ['on','off'].includes(typing)) {
-          if (typing === 'on') localStorage.setItem("ladnik-typewriter:/ladniklaw/",'on')
-          else localStorage.removeItem("ladnik-typewriter:/ladniklaw/")
-        }
+        if (!['on','off'].includes(typing)) typing = localStorage.getItem(typingKey)
+        else if (!frame?.previewDesign) localStorage.setItem(typingKey,typing)
       } catch {}
+      root.dataset.initialTyping = typing === 'off' ? 'off' : 'on'
     }
   </script>
-  <link rel="stylesheet" href="../../assets/site.css?v=f9ec57e286">
+  <link rel="stylesheet" href="../../assets/site.css?v=c4f54ac786">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LegalService","@id":"https://1bignoob.github.io/ladniklaw/#office","name":"The Law Office of Stanislav Ladnik, P.C.","url":"https://1bignoob.github.io/ladniklaw/","logo":"https://1bignoob.github.io/ladniklaw/assets/sl-logo.webp","image":"https://1bignoob.github.io/ladniklaw/assets/stanislav-ladnik.webp","telephone":"+17183623111","email":"LadnikLaw@gmail.com","address":{"@type":"PostalAddress","streetAddress":"1620A Voorhies Avenue","addressLocality":"Brooklyn","addressRegion":"NY","postalCode":"11235","addressCountry":"US"},"areaServed":{"@type":"City","name":"New York City"},"founder":{"@type":"Person","name":"Stanislav Ladnik","jobTitle":"Founder and Managing Attorney"},"knowsLanguage":["English","Russian","Ukrainian","Serbian","Croatian","Montenegrin","Bosnian","French","Polish"],"sameAs":["https://www.linkedin.com/in/stanislav-ladnik-40280419/","https://www.instagram.com/ladniklawyer/","https://www.facebook.com/personalinjurybrooklyn"]},{"@type":"WebSite","@id":"https://1bignoob.github.io/ladniklaw/#site","url":"https://1bignoob.github.io/ladniklaw/","name":"The Law Office of Stanislav Ladnik, P.C.","publisher":{"@id":"https://1bignoob.github.io/ladniklaw/#office"}},{"@type":"WebPage","@id":"https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/#page","name":"Deportation, Removal & Immigration Detention Defense | Ladnik Law","url":"https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/","description":"When a relative is detained, the family may be dealing with two separate questions. Who can decide whether the person goes home, and what happens next in immigration court?","inLanguage":"en-US","isPartOf":{"@id":"https://1bignoob.github.io/ladniklaw/#site"},"about":{"@id":"https://1bignoob.github.io/ladniklaw/#office"},"breadcrumb":{"@id":"https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/#trail"}},{"@type":"BreadcrumbList","@id":"https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://1bignoob.github.io/ladniklaw/"},{"@type":"ListItem","position":2,"name":"Practice Areas","item":"https://1bignoob.github.io/ladniklaw/practice-areas/"},{"@type":"ListItem","position":3,"name":"Immigration Law","item":"https://1bignoob.github.io/ladniklaw/practices/immigration/"},{"@type":"ListItem","position":4,"name":"Deportation, Removal & Immigration Detention Defense","item":"https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/"}]},{"@type":"Service","name":"Deportation, Removal & Immigration Detention Defense","url":"https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/","serviceType":"Deportation, Removal & Immigration Detention Defense","description":"When a relative is detained, the family may be dealing with two separate questions. Who can decide whether the person goes home, and what happens next in immigration court?","provider":{"@id":"https://1bignoob.github.io/ladniklaw/#office"},"mainEntityOfPage":{"@id":"https://1bignoob.github.io/ladniklaw/practices/immigration-detention-defense/#page"}}]}</script>
-  <script defer src="../../assets/site.js?v=28592a0876"></script>
+  <script defer src="../../assets/site.js?v=bd0e18b302"></script>
   <link rel="stylesheet" href="../../assets/preview-reset.css?v=33cc704f17">
-  <script defer src="../../assets/preview-reset.js?v=f55561efee"></script>
+  <script defer src="../../assets/preview-reset.js?v=a5b8cdb8b0"></script>
 </head>
 <body data-scheme="A" data-version-id="" data-base="/ladniklaw/">
   <a class="skip" href="#main">Skip to content</a>
   <nav class="preview" id="ab" aria-label="Compare homepage designs">
     <span class="ab-label" aria-hidden="true">A/B</span>
-    <button type="button" data-typewriter="ladnik-typewriter:/ladniklaw/" aria-label="Homepage typewriter effect" aria-pressed="false">
+    <button type="button" data-typewriter="ladnik-typewriter:/ladniklaw/" aria-label="Homepage typewriter effect" aria-pressed="true">
       <svg aria-hidden="true" class="icon i-typewriter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10V3h13v7M9 6.5h6M2 10h20"/><path d="m4.5 10-2 8.5A2 2 0 0 0 4.5 21h15a2 2 0 0 0 2-2.5l-2-8.5"/><path d="M7 14h.3m3 0h.3m3 0h.3m3 0h.3M8 17.5h8" stroke-width="2"/></svg><span aria-hidden="true">Typewriter</span>
     </button>
-    <a data-choice="A" href="../../" aria-label="A — Office, Practice Areas" aria-current="true"><b>A</b><span>Office · Practice Areas</span></a><a data-choice="B" href="../../home/cards-large/" aria-label="B — Law Group, Hero seal"><b>B</b><span>Law Group · Hero seal</span></a><a data-choice="C" href="../../home/buttons-small/" aria-label="C — Portrait, Separate menus"><b>C</b><span>Portrait · Separate menus</span></a><a data-choice="D" href="../../home/buttons-large/" aria-label="D — Liberty, New York Harbor"><b>D</b><span>Liberty · New York Harbor</span></a>
+    <a data-choice="A" href="../../" aria-label="Version A" aria-current="true"><b>A</b><span aria-hidden="true">Alternate versions</span></a><a data-choice="B" href="../../home/cards-large/" aria-label="Version B"><b>B</b><span aria-hidden="true">Alternate versions</span></a><a data-choice="C" href="../../home/buttons-small/" aria-label="Version C"><b>C</b><span aria-hidden="true">Alternate versions</span></a><a data-choice="D" href="../../home/buttons-large/" aria-label="Version D"><b>D</b><span aria-hidden="true">Alternate versions</span></a>
     <div class="devices" role="group" aria-label="Device preview">
       <a data-device="desktop" href="../../preview/?v=A&amp;page=practices%2Fimmigration-detention-defense" aria-label="Desktop preview"><svg aria-hidden="true" class="icon i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></svg><span>Desktop preview</span></a>
       <a data-device="mobile" href="../../mobile/?v=A&amp;page=practices%2Fimmigration-detention-defense" aria-label="Mobile preview"><svg aria-hidden="true" class="icon i-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="1.5" width="13" height="21" rx="2.6"/><path d="M10.5 19.4h3"/></svg><span>Mobile preview</span></a>
     </div>
-    <button type="button" id="preview-reset" aria-label="Reset preview" aria-haspopup="dialog">
-    <svg aria-hidden="true" class="icon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.7 7"/></svg><span>Reset preview</span>
+    <button type="button" id="preview-reset" aria-label="Global reset" aria-haspopup="dialog">
+    <svg aria-hidden="true" class="icon i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.7 7"/></svg><span>Global reset</span>
   </button>
   </nav>
   <script>
@@ -98,8 +98,8 @@
       <div class="head-contact"><a href="tel:+17183623111" class="call" aria-label="Call (718) 362-3111"><svg aria-hidden="true" class="icon i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.1 3h3.3l2 5-2.2 2.2c1.3 2.7 3.8 5.2 6.6 6.6l2.2-2.2 5 2v3.3c0 .8-.7 1.4-1.5 1.4C11 20.9 3.1 13 2.7 4.5 2.7 3.7 3.3 3 4.1 3Z"/></svg><span>(718) 362-3111</span></a><a class="gold-button" href="../../contact/">Free Consultation<svg aria-hidden="true" class="icon i-upRight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
     </div>
   </header>
-  <main id="main"><div class="mast ">
-    
+  <main id="main"><div class="mast illustrated">
+    <img class="mast-photo" src="../../assets/immigration-detention-defense.webp" srcset="../../assets/immigration-detention-defense-sm.webp 740w, ../../assets/immigration-detention-defense.webp 1320w" sizes="(max-width: 720px) 100vw, 70vw" alt="A telephone at a detention center visiting booth" width="1320" height="660" fetchpriority="high">
     <div class="wrap"><nav class="trail" aria-label="Breadcrumb"><a class="" data-home href="../../">Home</a><a class="" href="../../practice-areas/">Practice Areas</a><a class="" href="../../practices/immigration/">Immigration Law</a><span aria-current="page">Deportation, Removal &amp; Immigration Detention Defense</span></nav>
     <h1>Deportation, Removal &amp; Immigration Detention Defense</h1><p>When a relative is detained, the family may be dealing with two separate questions. Who can decide whether the person goes home, and what happens next in immigration court?</p></div>
   </div><div class="wrap section-space columns brief service-guide">
@@ -157,14 +157,14 @@
       <p>Illustrations and portrait variations are AI-assisted. They do not depict clients or actual cases.</p>
       <p>© 2026 The Law Office of Stanislav Ladnik, P.C.</p></div>
     </div>
-  </footer><dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description">
-    <h2 id="reset-title">Reset preview?</h2>
-    <p id="reset-description">This permanently deletes all Ladnik drafts, notes and layout changes for designs A–D in this browser.</p>
-    <p>You’ll start on design A with the typewriter off and the quick tour open.</p>
+  </footer><dialog id="reset-confirm" aria-labelledby="reset-title" aria-describedby="reset-description reset-result">
+    <h2 id="reset-title">Global reset?</h2>
+    <p id="reset-description">This permanently deletes all Ladnik drafts, notes and preview settings for designs A–D in this browser.</p>
+    <p id="reset-result">You’ll start on design A with the typewriter on and the quick tour open.</p>
     <p role="alert"></p>
     <div>
       <button type="button" id="reset-cancel" autofocus>Cancel</button>
-      <button type="button" id="reset-apply">Reset preview</button>
+      <button type="button" id="reset-apply">Global reset</button>
     </div>
   </dialog>
 </body></html>
