@@ -8,7 +8,7 @@ export const imageDescriptions = {
   reunion:'Two women embracing at an airport arrivals hall',
   documents:'Travel documents and correspondence on a desk',
   citizen:'A small American flag held up during a citizenship ceremony',
-  'green-cards':'Illustrative green card marked SAMPLE with the fictional name Alexei Morozov',
+  'green-cards':'Illustration of a U.S. permanent resident card marked SPECIMEN, with a portrait and the Statue of Liberty',
   'removal-defense':'Sunlit corridor beyond an open jail cell door',
   'immigration-appeals':'A judge bringing a wooden gavel down toward the bench',
   'nonimmigrant-visas':'A traveler looking out at an airplane from an airport terminal',
