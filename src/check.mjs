@@ -68,6 +68,14 @@ for (const file of paths){
     titles.add(title)
   }
   assert.equal((html.match(/<h1[> ]/g)||[]).length,1,file)
+  const header=html.match(/<header class="site-header">([\s\S]*?)<\/header>/)?.[1]
+  assert(header?.includes('class="wordmark">Law Group</span>') && header.includes('class="seal"'),file)
+  assert(!header.includes('Law Office of') && !html.includes('Serving New York City since 2015'),file)
+  const scheme=html.match(/data-scheme="([A-D])"/)?.[1]
+  assert.equal(header.includes('class="federal-branch"'),scheme==='A',file)
+  assert(header.indexOf('/immigration-detention-defense/')<header.indexOf('/asylum/'),file)
+  for(const service of immigrationServices)assert(header.includes('practices/'+service.slug+'/'),file)
+  for(const section of federal.sections)assert(header.includes('practices/federal/#'+section.slug),file)
   assert.match(html,/<meta name="description" content="[^"]{50,}">/)
   assert.equal(html.includes('name="robots" content="noindex,follow"'),!live,file)
   assert.equal(html.includes('id="ab"'),!live,file)

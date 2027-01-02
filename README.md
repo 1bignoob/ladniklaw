@@ -10,10 +10,12 @@ The first visit to the plain project address opens a guided preview in place. Th
 
 | Full view | Branding | Navigation |
 | --- | --- | --- |
-| [A](https://1bignoob.github.io/ladniklaw/?v=A) | Larger seal and two-line office name | Sticky header with a single Practice Areas menu |
-| [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Stanislav Ladnik Law Group with the seal beside the headline | Separate Immigration and Practice Areas menus |
-| [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Round portrait beside the headline | Sticky header with Immigration Law, Federal Immigration Litigation and Personal Injury |
-| [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | New York Harbor with the Statue of Liberty | Immigration Law and Personal Injury |
+| [A](https://1bignoob.github.io/ladniklaw/?v=A) | Uppercase wordmark and name | Sticky, two-column Practice Areas menu. Hover over Asylum & Humanitarian Relief or select Federal court for four more topics. |
+| [B](https://1bignoob.github.io/ladniklaw/home/cards-large/) | Small caps with a second seal beside the name and an uppercase slogan | Immigration lists the four federal topics together in an indented section. |
+| [C](https://1bignoob.github.io/ladniklaw/home/buttons-small/) | Round portrait, uppercase name and small caps slogan | Sticky header with three practice menus. A rounded gold outline follows the hovered link. |
+| [D](https://1bignoob.github.io/ladniklaw/home/buttons-large/) | New York Harbor, small caps name and uppercase slogan | Immigration Law and Personal Injury |
+
+The SL seal and Law Group lettering share a single line in all four headers. [Source Serif 4](https://fonts.google.com/specimen/Source+Serif+4) is served locally for the wordmark and the attorney’s name. The firm’s full name remains in the contact information and footer. Desktop menus also work with Enter and Escape. On smaller screens open the navigation and tap a heading to see its links.
 
 All four versions use the same two practice buttons. Earlier review links still work. The A/B bar stays at the right edge on desktop. Scroll up to reveal the compact bar on a phone. The headline animation starts on by default. Its toggle remembers your choice in this browser. Each of the eight single-line slogans pauses for three seconds. Reduced motion shows whole slogans without typing. The selected design follows navigation within the tab. Shared content has one canonical URL per topic.
 

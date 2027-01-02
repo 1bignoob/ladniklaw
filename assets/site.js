@@ -6,7 +6,10 @@ const framed = document.documentElement.classList.contains('framed')
 let panels = Array.from(document.querySelectorAll('.nav-drop'))
 const mobile = matchMedia('(max-width: 1079px)')
 const closePanels = except => panels.forEach(panel => {
-  if (panel !== except) panel.open = false
+  if (panel !== except) {
+    panel.open = false
+    panel.querySelectorAll('details[open]').forEach(child=>child.open=false)
+  }
 })
 function showNav(open) {
   toggle.setAttribute('aria-expanded', String(open))
@@ -25,11 +28,13 @@ document.addEventListener('click', event => {
 document.addEventListener('focusin', event => {
   const current=event.target.closest('.nav-drop')
   closePanels(current)
+  const federal=current?.querySelector('.federal-branch[open]')
+  if(federal && !event.target.closest('.asylum-row')) federal.open=false
   if (!event.target.closest('.site-header')) showNav(false)
 })
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return
-  const open = panels.find(p=>p.open)
+  const open = nav.querySelector('.nav-drop[open] .federal-branch[open]') || panels.find(p=>p.open)
   if (open) {
     open.open=false
     open.querySelector('summary').focus()
@@ -43,12 +48,15 @@ nav.addEventListener('click',e=>{
 })
 document.documentElement.classList.add('js')
 
-// Shared pages keep their static links. Only their grouping changes with the selected mockup.
+// Preserve the default split menu for history navigation. All designs use its original links.
+const menuTemplate=nav.dataset.menus && nav.querySelector('.practices').cloneNode(true)
 function groupNavigation(id) {
-  if(!nav.dataset.menus || nav.dataset.grouped===id) return
+  if(!menuTemplate || (nav.dataset.grouped||'A')===id) return
   const menu=JSON.parse(nav.dataset.menus)[id]
-  const groups=Object.fromEntries([...nav.querySelectorAll('[data-group]')].map(el=>[el.dataset.group,el]))
-  const shell=nav.querySelector('.practices').cloneNode(true)
+  const shell=menuTemplate.cloneNode(true)
+  const groups=Object.fromEntries([...shell.querySelectorAll('[data-group]')].map(el=>[el.dataset.group,el]))
+  const row=groups.immigration.querySelector('.asylum-row')
+  if(!menu.some(([,keys])=>keys==='immigration injury'))row.replaceWith(row.querySelector('a'))
   shell.querySelector('.drop-columns').replaceChildren()
   nav.querySelectorAll('.practices').forEach(el=>el.remove())
   const before=nav.firstElementChild
@@ -103,11 +111,11 @@ if (location.protocol==='file:') {
     if (a.protocol==='file:') a.href+='index.html'
   })
 }
-// Only the combined Practice Areas menu needs a second level on phones.
+// The two headings in A become disclosures on smaller screens.
 function phoneBranches() {
   for(const box of nav.querySelectorAll('.drop-columns')) {
-    if(Number(box.dataset.count)<3)continue
-    const groups=[...box.querySelectorAll('[data-group]')]
+    if(!box.querySelector('.federal-branch'))continue
+    const groups=[...box.querySelectorAll(':scope > [data-group], :scope > .nav-branch > [data-group]')]
     const nested=box.querySelector('.nav-branch')
     if(!mobile.matches) {
       if(nested)box.replaceChildren(...groups)
@@ -126,10 +134,52 @@ function phoneBranches() {
     box.replaceChildren(...branches)
   }
 }
-setVersion()
-phoneBranches()
+
+// A opens on mouse hover as well as by click. Keep the native summary controls for
+// keyboard and touch. The short exit delay bridges the gap between the two columns.
+function hoverMenu(target,details) {
+  let timer,hovered=false
+  const summary=details.querySelector('summary')
+  target.addEventListener('pointerenter',event=>{
+    clearTimeout(timer)
+    if(event.pointerType!=='mouse'||mobile.matches||document.getElementById('review-styles'))return
+    if(!details.open){
+      hovered=true
+      details.open=true
+    }
+  })
+  summary.addEventListener('click',event=>{
+    if(hovered && details.open && event.detail>0 && !mobile.matches)event.preventDefault()
+    hovered=false
+  })
+  target.addEventListener('pointerleave',()=>{
+    if(!hovered)return
+    timer=setTimeout(()=>{
+      if(!hovered || details.matches(':focus-within'))return
+      details.open=false
+      hovered=false
+    },target===details?200:380)
+  })
+  details.addEventListener('toggle',()=>{
+    if(details.open)return
+    hovered=false
+    details.querySelectorAll('details[open]').forEach(child=>child.open=false)
+  })
+}
+const initialized=new WeakSet()
+function prepareMenus() {
+  setVersion()
+  phoneBranches()
+  const row=nav.querySelector('.asylum-row')
+  if(!row||initialized.has(row))return
+  initialized.add(row)
+  const panel=row.closest('.nav-drop')
+  hoverMenu(panel,panel)
+  hoverMenu(row,row.querySelector('.federal-branch'))
+}
+prepareMenus()
 mobile.addEventListener('change',phoneBranches)
-window.addEventListener('pageshow', () => { closePanels(); showNav(false); setVersion(); phoneBranches() })
+window.addEventListener('pageshow', () => { showNav(false); prepareMenus() })
 
 // All preview homepages animate by default, unless the visitor switches it off.
 function setupTypewriter(button) {

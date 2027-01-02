@@ -8,7 +8,7 @@ export const imageDescriptions = {
   reunion:'Two women embracing at an airport arrivals hall',
   documents:'Travel documents and correspondence on a desk',
   citizen:'A small American flag held up during a citizenship ceremony',
-  'green-cards':'Sample permanent resident card with a black-and-white portrait, the American flag and the Statue of Liberty',
+  'green-cards':'Sample permanent resident card with all personal details blurred, a black-and-white portrait and the Statue of Liberty',
   'removal-defense':'Sunlit corridor beyond an open jail cell door',
   'immigration-appeals':'A judge bringing a wooden gavel down toward the bench',
   'nonimmigrant-visas':'A traveler looking out at an airplane from an airport terminal',

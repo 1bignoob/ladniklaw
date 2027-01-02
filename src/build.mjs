@@ -56,8 +56,8 @@ const navLink=(path,label,cls='')=>`<a class="${cls}" href="${link(path)}"${path
 const external=([label,url])=>`<a class="resource" href="${esc(url)}">${esc(label)} ${icon('upRight')}</a>`
 const more=(path,label)=>`<a class="text-link" href="${link(path)}">${esc(label)} ${icon('arrow')}</a>`
 const cta=(label='Free Consultation')=>`<a class="gold-button" href="${link(navPages.contact)}">${label}${icon('upRight')}</a>`
-const logo=cls=>`<img class="${cls}" width="388" height="387" src="${asset('sl-logo.webp')}" alt="">`
-const brand=()=>homeLink(`${logo('seal')}<span class="wordmark"><small>Law Office of</small>Stanislav Ladnik <i>PC</i></span><span class="wordmark group-mark">Stanislav Ladnik <i>Law Group</i></span>`,'brand')
+const logo=cls=>`<img class="${cls}" width="388" height="387" src="${asset('sl-logo.webp')}" alt="${cls==='seal'?'SL':''}">`
+const brand=()=>homeLink(`${logo('seal')}<span class="wordmark">Law Group</span>`,'brand')
 function scene(name,cls='scene',priority=false,alt='') {
   const [width,height,small]=({
     'brooklyn-bridge':[1921,819,1120],midtown:[1902,827,990],heights:[1774,887,990],harbor:[1672,941,990]
@@ -71,7 +71,22 @@ function directoryLinks(key) {
   if(key==='federal')return federal.sections.map(section=>[section.title,area(key)+'#'+section.slug])
   return items(key).map(service=>[service.name,area(service.slug),service.short])
 }
-function menuGroup(key) {
+function menuGroup(key,split=false) {
+  if(key==='immigration') {
+    const topics=items(key).filter(s=>s.slug!=='asylum')
+    const asylum=navLink(area('asylum'),serviceBySlug('asylum').name)
+    // Keep the asylum page itself directly accessible, including on touch screens.
+    const last=split?`<div class="asylum-row">${asylum}
+      <details class="federal-branch">
+        <summary aria-label="${esc(federal.name)}"><span>Federal court</span>${icon('chevron')}</summary>
+        ${menuGroup('federal')}
+      </details></div>`:asylum
+    return `<div class="subgroup" data-group="immigration">
+      ${navLink(area(key),groups[key].name,'group-link')}
+      ${list(topics,s=>navLink(area(s.slug),s.slug==='immigration-detention-defense'?'Deportation, Removal & Detention Defense':s.name))}
+      ${last}
+    </div>`
+  }
   return `<div class="subgroup" data-group="${key}">
     ${navLink(area(key),groups[key].name,'group-link')}
     ${list(directoryLinks(key),([name,path])=>navLink(path,name))}
@@ -79,8 +94,9 @@ function menuGroup(key) {
 }
 function menu(label,keys) {
   const columns=keys.split(' ')
+  const split=keys==='immigration injury'
   return `<details class="nav-drop practices"><summary><span>${label}</span>${icon('chevron')}</summary>
-    <div class="drop-panel"><div class="drop-columns" data-count="${columns.length}">${list(columns,menuGroup)}</div>
+    <div class="drop-panel"><div class="drop-columns" data-count="${columns.length}">${list(columns,key=>menuGroup(key,split))}</div>
     <a class="text-link" href="${link(navPages.practices)}"${label==='Practice Areas'?'':' hidden'}>All practice areas ${icon('arrow')}</a></div></details>`
 }
 function header(d,shared){
@@ -209,7 +225,7 @@ function homepage(id){
     <div class="wrap hero-content">
       <div class="hero-lockup">
         ${seal?logo('large-seal'):pic}
-        <div>${kicker(liberty?'Immigration & Personal Injury':'Serving New York City since 2015')}
+        <div>${liberty?kicker('Immigration & Personal Injury'):''}
           <h1><span class="hero-name">Stanislav Ladnik</span> <em data-phrases="${esc(JSON.stringify(phrases))}">${phrases[0]}</em></h1>
           ${liberty?'<p class="liberty-intro">From bringing your family together to preparing for immigration court, speak directly with our Brooklyn office.</p>':''}
         </div>
@@ -426,10 +442,11 @@ for (const p of pages){
   <link rel="canonical" href="${esc(canonical)}">
   <meta name="theme-color" content="#0b1b36">
   <link rel="icon" href="${asset('sl-logo.webp')}" type="image/webp">
-  <meta property="og:type" content="${p.post?'article':'website'}"><meta property="og:site_name" content="${esc(byId.get(p.variant||defaultVersion).brand)}">
+  <meta property="og:type" content="${p.post?'article':'website'}"><meta property="og:site_name" content="${esc(firm.name)}">
   <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(social)}">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="${asset('sourceserif4.woff2')}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${asset('newsreader.woff2')}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
   ${!publish ? prepareReview : ''}${p.variant && !publish ? prepareTypewriter : ''}<link rel="stylesheet" href="${asset('site.css')}">
